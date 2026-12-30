@@ -1191,6 +1191,43 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     border-top: 1px solid #f1f5f9; background: #fafcff;
   }
   .user-card.compact.open .user-detail { display: block; }
+
+  /* v20: PC 전용 가운데 기준 반반 분할 (모바일은 display:contents 로 100% 원본 유지!) */
+  .home-pc-split { display: contents; }
+  @media (min-width: 900px) {
+    body.app-mode .home-pc-split {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 14px !important;
+      align-items: stretch !important;
+      margin-top: 14px !important;
+    }
+    body.app-mode .home-pc-split > #homeMenuGrid {
+      margin: 0 !important;
+      height: 100% !important;
+      align-items: stretch !important;
+    }
+    body.app-mode .home-pc-split > #homeMenuGrid .menu-tile {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 16px 8px !important;
+      min-height: 100% !important;
+    }
+    body.app-mode .home-pc-split > #homeExportCard {
+      margin: 0 !important;
+      height: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: center !important;
+    }
+    body.app-mode .home-pc-split > #homeExportCard .export-grid {
+      display: grid !important;
+      grid-template-columns: 1fr 1fr !important;
+      gap: 8px !important;
+    }
+  }
 </style>
 </head>
 <body>
@@ -1338,6 +1375,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       </section>
     </div>
 
+    <div class="home-pc-split">
     <!-- 한 줄에 3개: 동파 · 창고 · 관리 -->
     <div class="home-tiles home-tiles-3" id="homeMenuGrid">
       <button type="button" class="menu-tile primary" id="tileFreeze">
@@ -1361,12 +1399,13 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     <section class="card hidden" id="homeExportCard">
       <div class="sec-title">📊 조회 · 엑셀 다운로드</div>
       <div class="export-grid">
-        <button type="button" class="btn-export" data-export="freeze_logs">⬇ 동파 점검 기록</button>
-        <button type="button" class="btn-export" data-export="wh_items">⬇ 창고 재고</button>
-        <button type="button" class="btn-export" data-export="wh_monthly">⬇ 월별 구매</button>
-        <button type="button" class="btn-export" data-export="wh_logs">⬇ 입출고 이력</button>
+        <button type="button" class="btn-export" data-export="freeze_logs">동파 점검 기록</button>
+        <button type="button" class="btn-export" data-export="wh_items">창고 재고</button>
+        <button type="button" class="btn-export" data-export="wh_monthly">월별 구매</button>
+        <button type="button" class="btn-export" data-export="wh_logs">입출고 이력</button>
       </div>
     </section>
+    </div>
 
     <!-- 연도별 월간 사용금액 그래프 -->
     <section class="card hidden" id="homeSpendCard">
