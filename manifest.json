@@ -1,0 +1,26 @@
+{
+  "name": "ILK 설비·공무 관리",
+  "short_name": "ILK 설비관리",
+  "description": "(주)아이엘케이(ILK) 설비팀 동파 점검 및 창고 소모품 관리 PWA v7 (Supabase + Cloud Vision OCR)",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F5F8",
+  "theme_color": "#1D4ED8",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
