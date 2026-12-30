@@ -1149,7 +1149,18 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   /* v18: 회원 관리 Lv 필터 + 1줄 아코디언 카드 */
   .user-lv-filter {
-    display: flex; gap: 6px; margin: 10px 0 12px; flex-wrap: wrap;
+    grid-column: 1 / -1;
+    display: flex; align-items: center; justify-content: flex-start;
+    gap: 8px; margin: 2px 0 6px;
+  }
+  .user-lv-select {
+    appearance: none; -webkit-appearance: none;
+    height: 40px; min-width: 148px;
+    padding: 0 34px 0 14px;
+    border: 1px solid #cbd5e1; border-radius: 10px;
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center;
+    color: #0f172a; font-size: 14px !important; font-weight: 800;
+    cursor: pointer;
   }
   .user-lv-filter button {
     border: 1px solid #e2e8f0; background: #ffffff; color: #475569;
@@ -3833,25 +3844,30 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       sum.textContent = '가입 회원 ' + memberCount + '명 · 전체 ' + state.users.length + '개 계정 · 이름 줄을 누르면 설정이 열립니다.';
     }
 
-    // 상단 Lv 필터 탭
+    // 상단 Lv 필터 드롭다운 (한 줄 전체 폭, 눌러서 선택)
     var fBar = document.createElement('div');
     fBar.className = 'user-lv-filter';
+    var fSel = document.createElement('select');
+    fSel.className = 'user-lv-select';
+    fSel.setAttribute('aria-label', '레벨 선택');
     var fOpts = [
-      { k: 0, t: '전체 (' + counts[0] + ')' },
-      { k: 1, t: 'Lv.1 (' + counts[1] + ')' },
-      { k: 2, t: 'Lv.2 (' + counts[2] + ')' },
-      { k: 3, t: 'Lv.3 (' + counts[3] + ')' }
+      { k: 0, t: '전체 (' + counts[0] + '명)' },
+      { k: 1, t: 'Lv.1 (' + counts[1] + '명)' },
+      { k: 2, t: 'Lv.2 (' + counts[2] + '명)' },
+      { k: 3, t: 'Lv.3 (' + counts[3] + '명)' }
     ];
     for (var fi = 0; fi < fOpts.length; fi++) {
-      (function (opt) {
-        var fb = document.createElement('button');
-        fb.type = 'button';
-        fb.className = (state.userLvFilter === opt.k) ? 'on' : '';
-        fb.textContent = opt.t;
-        fb.onclick = function () { state.userLvFilter = opt.k; renderUsers(); };
-        fBar.appendChild(fb);
-      })(fOpts[fi]);
+      var optEl = document.createElement('option');
+      optEl.value = String(fOpts[fi].k);
+      optEl.textContent = fOpts[fi].t;
+      if (state.userLvFilter === fOpts[fi].k) optEl.selected = true;
+      fSel.appendChild(optEl);
     }
+    fSel.onchange = function () {
+      state.userLvFilter = parseInt(fSel.value, 10) || 0;
+      renderUsers();
+    };
+    fBar.appendChild(fSel);
     box.appendChild(fBar);
 
     var shown = 0;
