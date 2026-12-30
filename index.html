@@ -732,6 +732,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     .home-tiles.home-tiles-3 .menu-tile { min-height: 76px; padding: 11px 8px; }
     .home-tiles.home-tiles-3 .tile-title { font-size: 14px; }
   }
+
+  .role-badge { display: inline-flex; align-items: center; gap: 6px; }
+  .conn-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #94a3b8; flex-shrink: 0;
+    transition: background .2s ease;
+  }
+  .conn-dot.ok { background: #16a34a; box-shadow: 0 0 0 2px rgba(22, 163, 74, .18); }
 </style>
 </head>
 <body>
@@ -792,7 +800,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         </div>
       </div>
       <div class="top-right">
-        <span class="role-badge" id="roleBadge">-</span>
+        <span class="role-badge" id="roleBadge"><span class="conn-dot" id="roleConnDot" aria-hidden="true"></span><span id="roleBadgeText">-</span></span>
         <button type="button" class="icon-btn" id="btnLogout">로그아웃</button>
       </div>
     </div>
@@ -802,14 +810,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   <!-- ---------- 홈 ---------- -->
   <main id="tab-home" class="page">
-    <section class="card home-hero compact-greeting">
-      <div class="hero-top">
-        <span class="status-pill" id="connPill"><span class="status-dot"></span><span id="connText">연결 확인 중</span></span>
-        <span class="hero-code" id="homeUserLine">-</span>
-      </div>
-      <h1 id="homeGreeting">안녕하세요</h1>
-    </section>
-
     <div class="home-tri-grid">
       <!-- 왼쪽: 현재 날짜 · 실시간 시계 · 횡성 기온 -->
       <section class="tri-card" aria-label="현재 날짜, 시간, 기온">
@@ -1738,7 +1738,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var rb = $('roleBadge');
     var txt = u.role === 'allrounder' ? ('올라운더 · ' + u.codeLabel)
       : (u.role === 'admin' ? '관리자 · 확인 전용 (읽기)' : u.displayName);
-    rb.textContent = txt;
+    var rbt = $('roleBadgeText'); if (rbt) rbt.textContent = txt; else rb.textContent = txt;
     rb.className = 'role-badge role-' + u.role;
     $('headerSub').textContent = u.role === 'worker'
       ? u.displayName
@@ -1752,8 +1752,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if ($('homeInfoServer')) $('homeInfoServer').textContent = url || '미설정';
   }
   function renderConnectionPill() {
+    var dot = $('roleConnDot');
+    var rb = $('roleBadge');
+    var connected = !!resolveApiUrl(getConfiguredUrl()) && !!state.connected;
+    if (dot) dot.className = connected ? 'conn-dot ok' : 'conn-dot';
+    if (rb) rb.title = connected ? '서버 연결됨' : '서버 미연결';
     var pill = $('connPill');
     var txt = $('connText');
+    if (!pill || !txt) return;
     if (!resolveApiUrl(getConfiguredUrl())) {
       pill.className = 'status-pill warn';
       txt.textContent = '서버 주소 미설정';
@@ -1849,8 +1855,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   function renderHome() {
     var u = state.user;
     if (!u) return;
-    $('homeGreeting').textContent = state.greeting || (u.displayName + '님, 안녕하세요');
-    $('homeUserLine').textContent = u.role === 'worker' ? u.displayName : (u.codeLabel + ' · ' + u.displayName);
+    if ($('homeGreeting')) $('homeGreeting').textContent = state.greeting || (u.displayName + '님, 안녕하세요');
+    if ($('homeUserLine')) $('homeUserLine').textContent = u.role === 'worker' ? u.displayName : (u.codeLabel + ' · ' + u.displayName);
 
     $('tileFreezeTitle').textContent = '동파';
     var lastLog = state.logs && state.logs.length ? state.logs[0] : null;
