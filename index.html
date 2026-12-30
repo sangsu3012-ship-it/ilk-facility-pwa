@@ -1044,6 +1044,108 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       gap: 12px !important;
     }
   }
+
+  /* v17: 모바일(아이폰 앱) 전용 C안 프로 대시보드 디자인 */
+  @media (max-width: 899px) {
+    body.app-mode {
+      background: #f8fafc !important;
+      background-image: none !important;
+    }
+    body.app-mode .topbar {
+      padding: 10px 14px !important;
+      background: #ffffff !important;
+      border-bottom: 1px solid #e2e8f0 !important;
+    }
+    body.app-mode .home-tri-grid {
+      grid-template-columns: 1fr 1fr !important;
+      gap: 10px !important;
+    }
+    body.app-mode .home-tri-grid > .tri-card:first-child {
+      grid-column: 1 / -1 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      padding: 12px 14px !important;
+    }
+    body.app-mode .home-tri-grid > .tri-card:first-child .tri-title {
+      display: none !important;
+    }
+    body.app-mode .home-tri-grid > .tri-card:first-child > div:last-child {
+      display: flex !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      width: 100% !important;
+      gap: 8px !important;
+    }
+    body.app-mode .tri-clock-time {
+      font-size: 20px !important;
+      margin: 0 !important;
+      color: #0f172a !important;
+    }
+    body.app-mode .tri-clock-date {
+      font-size: 11.5px !important;
+      color: #64748b !important;
+    }
+    body.app-mode .tri-temp-box {
+      padding: 4px 8px !important;
+      font-size: 12px !important;
+      margin: 0 !important;
+      background: #f1f5f9 !important;
+      border: 1px solid #e2e8f0 !important;
+    }
+    body.app-mode .home-tri-grid > .tri-card:nth-child(2),
+    body.app-mode .home-tri-grid > .tri-card:nth-child(3) {
+      padding: 12px !important;
+    }
+    body.app-mode .chart-wrap {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 8px !important;
+    }
+    body.app-mode .donut-svg {
+      width: 62px !important;
+      height: 62px !important;
+    }
+    body.app-mode .home-tiles-3 {
+      gap: 8px !important;
+      margin-top: 10px !important;
+    }
+    body.app-mode .menu-tile {
+      padding: 12px 8px !important;
+      border-radius: 12px !important;
+      border: 1px solid #e2e8f0 !important;
+      background: #ffffff !important;
+      box-shadow: none !important;
+    }
+    body.app-mode .tile-title {
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+    }
+    body.app-mode .card {
+      padding: 14px !important;
+      border-radius: 12px !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+    }
+    body.app-mode .export-grid {
+      gap: 8px !important;
+    }
+    body.app-mode .btn-export {
+      padding: 10px 8px !important;
+      font-size: 12.5px !important;
+      border-radius: 8px !important;
+      border: 1px solid #e2e8f0 !important;
+      background: #ffffff !important;
+    }
+    body.app-mode .tabbar#mainTabbar {
+      background: #ffffff !important;
+      border-top: 1px solid #e2e8f0 !important;
+      box-shadow: none !important;
+    }
+    body.app-mode .tabbar#mainTabbar .tab-btn.active {
+      color: #2563eb !important;
+    }
+  }
 </style>
 </head>
 <body>
