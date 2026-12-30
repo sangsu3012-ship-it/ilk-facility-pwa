@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v21';
+      var CURRENT_VER = 'ilk-facility-pwa-v22';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -1258,6 +1258,18 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       gap: 8px !important;
     }
   }
+
+  /* v22: 창고 업체·상태 필터 드롭다운 (품번 검색란 왼쪽) */
+  .wh-vendor-select {
+    appearance: none; -webkit-appearance: none;
+    height: 44px; min-width: 96px; max-width: 126px; flex-shrink: 0;
+    padding: 0 28px 0 11px;
+    border: 1px solid #cbd5e1; border-radius: 10px;
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 9px center;
+    color: #0f172a; font-size: 14px !important; font-weight: 800;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
 </style>
 </head>
 <body>
@@ -1548,6 +1560,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     <div id="wsub-stock" class="col-list">
       <div id="whErrorBox" class="alert-box hidden"></div>
       <div class="sticky-wh-bar">
+        <select class="wh-vendor-select" id="whVendorSelect" aria-label="업체·상태 선택"></select>
         <input type="search" class="search-inp" id="whSearch" placeholder="품번 · 업체명 검색">
         <button type="button" class="btn-query" id="btnWhSearchGo">조회</button>
         <input type="file" id="whOcrFile" accept="image/*" capture="environment" style="display:none;">
@@ -1559,7 +1572,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         <div class="sum-box"><div class="sum-label">총 재고수</div><div class="sum-val" id="whSumQty">0</div></div>
         <div class="sum-box"><div class="sum-label">부족(≤안전)</div><div class="sum-val c-bad" id="whSumLow">0</div></div>
       </section>
-      <div class="vendor-scroll" id="whVendorBar"></div>
       <div id="whStockList" class="col-list"></div>
       <div style="text-align:right;"><button type="button" class="btn-export export-only hidden" data-export="wh_items">⬇ 엑셀 다운로드</button></div>
     </div>
@@ -3314,17 +3326,21 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       var vn = normVendor(state.wh.items[vj].vendor);
       if (vn && !vSet[vn]) { vSet[vn] = true; vList.push(vn); }
     }
-    var vBar = $('whVendorBar');
-    vBar.innerHTML = '';
-    for (var vk = 0; vk < vList.length; vk++) {
-      (function (v) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'v-chip' + (state.wh.vendorFilter === v ? ' active' : '');
-        b.textContent = (v === '부족만') ? ('부족만 (' + lowCnt + ')') : v;
-        b.onclick = function () { state.wh.vendorFilter = v; renderWhAll(); };
-        vBar.appendChild(b);
-      })(vList[vk]);
+    var vSel = $('whVendorSelect');
+    if (vSel) {
+      vSel.innerHTML = '';
+      for (var vk = 0; vk < vList.length; vk++) {
+        var v = vList[vk];
+        var vo = document.createElement('option');
+        vo.value = v;
+        vo.textContent = (v === '부족만') ? ('부족 (' + lowCnt + ')') : v;
+        if (state.wh.vendorFilter === v) vo.selected = true;
+        vSel.appendChild(vo);
+      }
+      vSel.onchange = function () {
+        state.wh.vendorFilter = vSel.value;
+        renderWhAll();
+      };
     }
     var dl = $('whVendorDatalist');
     dl.innerHTML = '';
