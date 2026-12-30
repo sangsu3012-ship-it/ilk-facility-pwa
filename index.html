@@ -20,7 +20,7 @@
  *   - Supabase 키(anon/service_role)는 절대 여기에 넣지 마세요. 이 앱은 키를 사용하지 않습니다.
  * ========================================================================== */
 window.ILK_CONFIG = window.ILK_CONFIG || {};
-// window.ILK_CONFIG.supabaseUrl = 'https://여기에-프로젝트-주소.supabase.co';
+window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 </script>
 <style>
   :root {
@@ -883,15 +883,6 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
       </button>
     </div>
 
-    <button type="button" class="ocr-hero write-only" id="heroOcrBtn">
-      <span class="ocr-hero-ico">📷</span>
-      <span class="ocr-hero-body">
-        <span class="ocr-hero-title" style="display:block;">사진 OCR 입·출고</span>
-        <span class="ocr-hero-desc" style="display:block;">사진 한 장으로 품번을 읽어 입고·출고까지 바로 처리</span>
-      </span>
-      <span class="ocr-hero-arrow" aria-hidden="true">→</span>
-    </button>
-
     <!-- 조회 · 엑셀 다운로드 (그대로 유지) -->
     <section class="card hidden" id="homeExportCard">
       <div class="sec-title">📊 조회 · 엑셀 다운로드</div>
@@ -1556,7 +1547,7 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
   function roleDesc(r) {
     if (r === 'allrounder') return '올라운더 (전체 기능)';
     if (r === 'admin') return '관리자 · 확인 전용 (읽기)';
-    return '현장자 (작업)';
+    return '';
   }
 
   function applyRoleUI() {
@@ -1578,6 +1569,22 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
   // 4. 로그인 / 로그아웃 — 코드 + 사용자 이름 최초 활성화(학습) + 환영 인사
   // ==========================================================================
   var LS_LAST_NAME = 'ilk_v7_last_login_name';
+  var LS_DEVICE_ID = 'ilk_v7_device_id';
+  function getDeviceId() {
+    var id = lsGet(LS_DEVICE_ID, '');
+    if (id && id.length >= 16) return id;
+    try {
+      if (window.crypto && crypto.randomUUID) {
+        id = crypto.randomUUID();
+      } else {
+        id = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 8);
+      }
+    } catch (e) {
+      id = 'dev-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12);
+    }
+    lsSet(LS_DEVICE_ID, id);
+    return id;
+  }
 
   // 사용자 이름 정리 (서버 cleanLoginName 과 동일 규칙)
   function cleanLoginName(v) {
@@ -1589,7 +1596,7 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
   function greetingPrefix(role) {
     if (role === 'allrounder') return '올라운더';
     if (role === 'admin') return '관리자';
-    if (role === 'worker') return '현장자';
+    if (role === 'worker') return '';
     return '';
   }
   function buildGreeting(role, displayName) {
@@ -1643,7 +1650,7 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
     var nameVal = cleanLoginName(nameField.value);
     state.loggingIn = true;
     showLoginMsg('로그인 확인 중...', '');
-    apiCall('login', { code: loginCode, name: nameVal }).then(function (res) {
+    apiCall('login', { code: loginCode, name: nameVal, deviceId: getDeviceId() }).then(function (res) {
       state.loggingIn = false;
       loginCode = '';
       renderCodeDisplay();
@@ -1670,7 +1677,7 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
       if (err.code === 'LOCKED' && err.data && err.data.retryAfterSec) {
         msg = err.message + ' (' + err.data.retryAfterSec + '초 후 다시 시도)';
       }
-      if (err.code === 'ACCOUNT_DISABLED') {
+      if (err.code === 'ACCOUNT_DISABLED' || err.code === 'DEVICE_MISMATCH') {
         showLoginMsg(msg, 'bad big');
       } else {
         showLoginMsg(msg, 'bad');
@@ -1731,10 +1738,12 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
     if (!u) return;
     var rb = $('roleBadge');
     var txt = u.role === 'allrounder' ? ('올라운더 · ' + u.codeLabel)
-      : (u.role === 'admin' ? '관리자 · 확인 전용 (읽기)' : '현장자');
+      : (u.role === 'admin' ? '관리자 · 확인 전용 (읽기)' : u.displayName);
     rb.textContent = txt;
     rb.className = 'role-badge role-' + u.role;
-    $('headerSub').textContent = u.displayName + ' · ' + roleDesc(u.role);
+    $('headerSub').textContent = u.role === 'worker'
+      ? u.displayName
+      : (u.displayName + ' · ' + roleDesc(u.role));
     $('freezeInspector').textContent = u.displayName;
     renderServerSummary();
     renderConnectionPill();
@@ -1846,8 +1855,8 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
       ? '현장 작업 + 조회·엑셀 + 삭제 복구·코드 관리까지 전부 가능한 계정입니다.'
       : (u.role === 'admin'
         ? '확인 전용(읽기) 계정입니다. 동파·창고·월별구매·이력 조회와 엑셀(CSV) 다운로드만 가능합니다.'
-        : '현장 작업 계정입니다. 동파 점검·창고 입출고·사진 OCR·품목 추가/삭제를 바로 처리할 수 있습니다.');
-    $('homeUserLine').textContent = u.codeLabel + ' · ' + u.displayName;
+        : '동파 점검·창고 입출고·사진 OCR·품목 관리를 바로 이용하실 수 있습니다.');
+    $('homeUserLine').textContent = u.role === 'worker' ? u.displayName : (u.codeLabel + ' · ' + u.displayName);
 
     $('tileFreezeTitle').textContent = '동파';
     var lastLog = state.logs && state.logs.length ? state.logs[0] : null;
@@ -3154,7 +3163,7 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
   function roleFullName(r) {
     if (r === 'allrounder') return '올라운더 (전체)';
     if (r === 'admin') return '관리자 (읽기 전용)';
-    return '현장자 (작업)';
+    return '';
   }
   function renderUsers() {
     var box = $('userList');
@@ -3204,6 +3213,29 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
         bToggle.textContent = u.active ? '사용 중지하기' : '사용 재개';
         bToggle.onclick = function () { askToggleActive(u); };
         btnWrap.appendChild(bName); btnWrap.appendChild(bCode); btnWrap.appendChild(bToggle);
+        if (u.role !== 'allrounder') {
+          var bDev = document.createElement('button');
+          bDev.type = 'button';
+          bDev.className = 'btn-sub';
+          bDev.textContent = u.deviceBound ? '기기 초기화' : '기기 미등록';
+          bDev.disabled = !u.deviceBound;
+          bDev.style.opacity = u.deviceBound ? '1' : '.5';
+          bDev.onclick = function () {
+            openConfirmModal(
+              '기기 초기화',
+              u.codeLabel + ' (' + u.displayName + ') 계정의 등록 기기를 해제합니다.\n기존 휴대폰은 로그아웃되고, 다음 로그인하는 휴대폰이 새로 고정됩니다.',
+              '기기 초기화',
+              function () {
+                apiCall('admin_user_update', { codeLabel: u.codeLabel, resetDevice: true }).then(function (res) {
+                  state.users = Array.isArray(res.users) ? res.users : state.users;
+                  renderUsers();
+                  showToast('기기를 초기화했습니다.');
+                }).catch(handleApiError);
+              }
+            );
+          };
+          btnWrap.appendChild(bDev);
+        }
         var sw = document.createElement('label');
         sw.className = 'switch';
         var cb = document.createElement('input');
@@ -3425,7 +3457,7 @@ window.ILK_CONFIG = window.ILK_CONFIG || {};
     $('tileWh').onclick = function () { switchTab('wh'); };
     $('tileAdmin').onclick = function () { switchTab('admin'); };
     if ($('tileExport')) $('tileExport').onclick = function () { var card = $('homeExportCard'); if (card) try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { card.scrollIntoView(); } };
-    $('heroOcrBtn').onclick = function () {
+    if ($('heroOcrBtn')) $('heroOcrBtn').onclick = function () {
       if (!canWrite()) return;
       $('whOcrFile').value = '';
       $('whOcrFile').click();
