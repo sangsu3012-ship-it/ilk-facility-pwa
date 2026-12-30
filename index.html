@@ -898,7 +898,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         <div id="loginMsg" class="login-msg"></div>
         <button type="button" class="btn-login-full btn-login-grad" id="btnLogin">로그인</button>
         <label class="auto-login-row" for="autoLoginChk">
-          <input type="checkbox" id="autoLoginChk" checked>
+          <input type="checkbox" id="autoLoginChk">
           <span>자동 로그인</span>
         </label>
       </div>
@@ -919,29 +919,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         </div>
         <div class="field-box">
           <label class="field-label" for="signTitle">직책</label>
-          <select class="input" id="signTitle">
-            <option value="">직책을 선택하세요</option>
-            <optgroup label="현장 · Lv.1">
-              <option value="직장">직장</option>
-              <option value="반장">반장</option>
-            </optgroup>
-            <optgroup label="사무실 · Lv.2">
-              <option value="매니저">매니저</option>
-              <option value="책임매니저">책임매니저</option>
-              <option value="팀장">팀장</option>
-              <option value="본부장">본부장</option>
-              <option value="공장장">공장장</option>
-              <option value="상무">상무</option>
-              <option value="전무">전무</option>
-              <option value="대표">대표</option>
-              <option value="사장">사장</option>
-              <option value="회장">회장</option>
-            </optgroup>
-          </select>
+          <input class="input" id="signTitle" type="text" maxlength="30" placeholder="직책" autocomplete="off" spellcheck="false">
         </div>
         <div id="signupMsg" class="login-msg"></div>
         <button type="button" class="btn-login-full btn-login-grad" id="btnSignup">회원가입</button>
-        <div class="login-help">비밀번호는 4자 이상 · 현장(직장·반장)은 Lv.1, 사무실은 Lv.2로 자동 가입됩니다.</div>
+        <div class="login-help">비밀번호 4자 이상</div>
         <div class="auth-link-row">
           <button type="button" class="btn-link" id="btnBackLogin">로그인으로 돌아가기</button>
         </div>
@@ -1858,7 +1840,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     document.body.classList.remove('app-mode');
     switchAuthView('login', true);
     var chk = $('autoLoginChk');
-    if (chk) chk.checked = (lsGet(LS_AUTO, '1') !== '0');
+    if (chk) chk.checked = (lsGet(LS_AUTO, '0') === '1');
     var emp = $('loginEmpNo');
     if (emp) { if (!emp.value) emp.value = lsGet(LS_LAST_EMP, ''); emp.classList.remove('need'); }
     if ($('loginPassword')) { $('loginPassword').value = ''; $('loginPassword').classList.remove('need'); }
@@ -1927,14 +1909,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var empNo = normalizeEmpNo(empEl.value);
     var pw = pwEl.value || '';
     var nm = cleanLoginName($('signName').value);
-    var title = $('signTitle').value || '';
+    var title = String($('signTitle').value || '').trim();
+    var nmEl = $('signName'); var ttEl = $('signTitle');
+    if (nmEl) nmEl.classList.remove('need');
+    if (ttEl) ttEl.classList.remove('need');
     empEl.classList.remove('need');
     pwEl.classList.remove('need');
     if (!empNo) { showSignupMsg('사원번호를 입력해 주세요.', 'warn'); try { empEl.focus(); } catch (e) {} return; }
     if (!/^[A-Z0-9][A-Z0-9_-]{1,29}$/.test(empNo)) { empEl.classList.add('need'); showSignupMsg('사원번호는 영문/숫자 2~30자로 입력해 주세요.', 'bad'); try { empEl.focus(); } catch (e) {} return; }
     if (!pw || pw.length < 4) { pwEl.classList.add('need'); showSignupMsg('비밀번호는 4자 이상 입력해 주세요.', 'warn'); try { pwEl.focus(); } catch (e) {} return; }
-    if (!nm) { showSignupMsg('이름을 입력해 주세요.', 'warn'); try { $('signName').focus(); } catch (e) {} return; }
-    if (!title) { showSignupMsg('직책을 선택해 주세요.', 'warn'); try { $('signTitle').focus(); } catch (e) {} return; }
+    if (!nm) { if (nmEl) nmEl.classList.add('need'); showSignupMsg('이름을 입력해 주세요.', 'warn'); try { $('signName').focus(); } catch (e) {} return; }
+    if (!title) { if (ttEl) ttEl.classList.add('need'); showSignupMsg('직책을 입력해 주세요.', 'warn'); try { $('signTitle').focus(); } catch (e) {} return; }
     state.loggingIn = true;
     showSignupMsg('회원가입 처리 중...', '');
     apiCall('signup', { empNo: empNo, password: pw, name: nm, title: title, deviceId: getDeviceId() }).then(function (res) {
@@ -1990,6 +1975,16 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
     showLoginMsg('저장된 로그인 확인 중...', '');
     apiCall('me', {}).then(function (res) {
+      if (!res.user || !res.user.empNo) {
+        clearStoredToken();
+        showLoginScreen();
+        return;
+      }
+      if (lsGet(LS_AUTO, '0') !== '1' && !sessionStorage.getItem(TOKEN_KEY)) {
+        clearStoredToken();
+        showLoginScreen();
+        return;
+      }
       applyUser(res.user);
       enterApp(res.greeting);
     }).catch(function (err) {
@@ -3862,6 +3857,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     $('loginPassword').oninput = function () { this.classList.remove('need'); };
     $('signEmpNo').oninput = function () { this.classList.remove('need'); };
     $('signPassword').oninput = function () { this.classList.remove('need'); };
+    $('signName').oninput = function () { this.classList.remove('need'); };
+    $('signTitle').oninput = function () { this.classList.remove('need'); };
     $('autoLoginChk').onchange = function () { lsSet(LS_AUTO, this.checked ? '1' : '0'); };
     $('btnLoginSettings').onclick = openSettingsModal;
     $('btnRetryAuto').onclick = function () { setHidden($('btnRetryAuto'), true); tryAutoLogin(); };
