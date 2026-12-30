@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1D4ED8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -10,7 +10,7 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>ILK 설비·공무 관리 v7</title>
+<title>ILK 설비·공무 관리 v14</title>
 <script>
 /* ============================================================================
  * (주)아이엘케이(ILK) 설비·공무 관리 PWA v7 — 선택: 서버 주소를 여기에 바로 박아 넣기
@@ -90,6 +90,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     font-variant-numeric: tabular-nums;
     word-break: keep-all; overflow-wrap: break-word;
     -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
   }
   body { min-height: 100dvh; padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   body.app-mode { padding-bottom: calc(var(--tab-h) + 28px + env(safe-area-inset-bottom)); }
@@ -102,69 +103,73 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   .c-warn { color: var(--warn); }
   .tiny-note { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
-  /* ---------- Login ---------- */
+  /* ---------- 로그인 · 회원가입 (v14 — 미니멀, 카드 박스 없음) ---------- */
   .login-screen {
     min-height: 100dvh; display: flex; align-items: center; justify-content: center;
-    padding: calc(20px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+    padding: calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));
   }
-  .login-card {
-    width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line);
-    border-radius: 20px; padding: 26px 22px 20px; box-shadow: var(--shadow-card);
-    display: flex; flex-direction: column; gap: 14px;
+  .auth-shell { width: 100%; max-width: 360px; display: flex; flex-direction: column; align-items: stretch; gap: 22px; }
+  .auth-brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .auth-logo {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, Pretendard, system-ui, sans-serif;
+    font-size: 58px; font-weight: 900; letter-spacing: -.045em; line-height: 1;
+    background: var(--grad); -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: var(--accent);
+    padding: 2px 6px 4px;
   }
-  .login-brand { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; margin-bottom: 2px; }
-  .login-logo {
-    width: 52px; height: 52px; border-radius: 14px; background: var(--btn-fill); color: #fff;
-    display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900;
-    letter-spacing: -.02em; flex: 0 0 auto; box-shadow: 0 6px 16px rgba(29, 78, 216, .28);
-  }
-  .login-title { font-size: 20px; font-weight: 800; letter-spacing: -.02em; }
-  .login-sub { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-  .login-code-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-top: 4px; }
-  .code-dots { display: flex; gap: 10px; justify-content: center; min-height: 26px; }
-  .code-dot {
-    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-strong); background: var(--surface-3);
-    transition: background .12s ease, border-color .12s ease, transform .12s ease;
-  }
-  .code-dot.filled { background: var(--btn-fill); border-color: var(--btn-fill); transform: scale(1.04); }
-  .login-msg { min-height: 18px; text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.4; }
-  .login-msg.bad { color: var(--danger); }
-  .login-msg.warn { color: var(--warn); }
-  .login-msg.big { font-size: 14.5px; font-weight: 800; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); }
-  .login-name-label { font-size: 12.5px; font-weight: 700; color: var(--muted); margin-top: 2px; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
-  .login-name-label span { font-size: 11.5px; font-weight: 700; }
-  .login-name {
-    width: 100%; min-height: 50px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface);
-    padding: 0 14px; font-size: 16px; font-weight: 700; text-align: center; outline: none; box-sizing: border-box;
-  }
-  .login-name:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .login-name.need { border-color: var(--danger); background: var(--danger-soft); }
-  .keypad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .key-btn {
-    height: 58px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
-    font-size: 22px; font-weight: 800; cursor: pointer; transition: transform .05s ease, background .1s ease, border-color .1s ease;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
-  }
-  .key-btn:hover { border-color: var(--line-strong); }
-  .key-btn:active { transform: scale(.96); background: var(--surface-3); }
-  .key-btn.key-fn { font-size: 20px; color: var(--muted); background: var(--surface-3); }
-  .key-btn.key-login { background: var(--btn-fill); border-color: var(--btn-fill); color: #fff; font-size: 16px; font-weight: 800; }
-  .key-btn.key-login:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
-  .key-btn.key-blank { visibility: hidden; pointer-events: none; }
+  .auth-brand-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: -.01em; }
+  .auth-divider { display: none; }
+  .auth-side { display: flex; flex-direction: column; gap: 0; min-width: 0; }
+  .auth-pane { display: flex; flex-direction: column; gap: 11px; }
+  .auth-pane .field-box { gap: 6px; }
+  .auth-pane .field-label { font-size: 13px; }
+  .auth-pane .input { height: 46px !important; border-radius: 13px; border: 1.5px solid var(--line); background: rgba(255, 255, 255, .92); }
+  .auth-pane .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+  .input.need { border-color: var(--danger) !important; background: var(--danger-soft) !important; }
+  .auth-link-row { display: flex; justify-content: center; margin-top: -2px; }
+  .auth-link-row .btn-link { min-height: 32px; font-size: 13.5px; }
   .btn-login-full {
-    width: 100%; min-height: 50px; border: none; border-radius: 12px; background: var(--btn-fill); color: #fff;
+    width: 100%; min-height: 50px; border: none; border-radius: 13px; background: var(--btn-fill); color: #fff;
     font-size: 16px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;
-    box-shadow: 0 6px 16px rgba(29, 78, 216, .22); transition: background .1s ease, transform .05s ease;
+    box-shadow: 0 6px 16px rgba(29, 78, 216, .22); transition: background .1s ease, transform .05s ease, filter .1s ease;
   }
   .btn-login-full:hover { background: var(--accent-hover); }
   .btn-login-full:active { transform: scale(.985); }
+  .btn-login-grad { background: var(--grad); box-shadow: 0 8px 20px rgba(29, 78, 216, .24); }
+  .btn-login-grad:hover { background: var(--grad); filter: brightness(1.04); }
+  .auto-login-row {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; user-select: none;
+    min-height: 36px; padding: 2px 6px;
+  }
+  .auto-login-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: 0 0 auto; }
+  .auth-foot {
+    display: flex; align-items: center; justify-content: center; gap: 4px; flex-wrap: wrap;
+    margin-top: 18px; padding-top: 12px; border-top: 1px solid rgba(15, 23, 42, .06);
+  }
+  .auth-foot .btn-link { min-height: 34px; font-size: 12px; color: var(--muted); text-decoration: none; font-weight: 700; }
+  .auth-foot .btn-link:hover { color: var(--accent); text-decoration: underline; }
+  .auth-foot-sep { color: var(--subtle); font-size: 12px; }
+  .login-msg { text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.4; }
+  .login-msg:empty { display: none; }
+  .login-msg.bad { color: var(--danger); }
+  .login-msg.warn { color: var(--warn); }
+  .login-msg.big { font-size: 14.5px; font-weight: 800; padding: 10px 12px; border-radius: 12px; background: var(--danger-soft); }
   .login-help { font-size: 12px; color: var(--muted); line-height: 1.45; text-align: center; }
-  .login-links { display: flex; align-items: center; justify-content: center; gap: 6px 14px; flex-wrap: wrap; }
   .btn-link {
     border: none; background: transparent; color: var(--accent); font-size: 13px; font-weight: 700;
     min-height: 40px; padding: 0 4px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
   }
   .btn-link:hover { color: var(--accent-hover); }
+  @media (min-width: 768px) {
+    .login-screen { padding: 40px; }
+    .auth-shell { max-width: 880px; flex-direction: row; align-items: center; gap: 0; }
+    .auth-brand { flex: 1 1 0; padding: 24px 44px 24px 0; }
+    .auth-logo { font-size: 104px; }
+    .auth-brand-sub { font-size: 14px; }
+    .auth-divider { display: block; flex: 0 0 1px; align-self: stretch; background: rgba(15, 23, 42, .08); border-radius: 1px; }
+    .auth-side { flex: 1 1 0; max-width: 400px; padding: 24px 0 24px 52px; }
+  }
 
   /* ---------- App shell ---------- */
   .topbar {
@@ -548,7 +553,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   body:not(.app-mode) .toast { bottom: calc(24px + env(safe-area-inset-bottom)); }
   @media (prefers-color-scheme: dark) {
     .toast { background: #e5edf8; color: #0f172a; }
-    .login-logo, .brand-emblem { box-shadow: none; }
+    .brand-emblem { box-shadow: none; }
   }
   @media (max-width: 420px) {
     .topbar { padding-left: 12px; padding-right: 12px; }
@@ -740,6 +745,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     transition: background .2s ease;
   }
   .conn-dot.ok { background: #16a34a; box-shadow: 0 0 0 2px rgba(22, 163, 74, .18); }
+  .level-chip { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 900; letter-spacing: .01em; white-space: nowrap; }
+  .level-chip.lv3 { background: var(--accent-soft); color: var(--accent); }
+  .level-chip.lv2 { background: var(--warn-soft); color: var(--warn); }
+  .level-chip.lv1 { background: var(--ok-soft); color: var(--ok); }
+  .level-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; width: 100%; }
+  .level-pick .btn-sub { min-height: 36px; font-size: 12.5px; font-weight: 800; }
+  .level-pick .btn-sub.on { background: var(--btn-fill); border-color: var(--btn-fill); color: #fff; opacity: 1; }
+  .level-pick .btn-sub:disabled { cursor: default; }
+  .user-sub { font-size: 11.5px; color: var(--muted); font-weight: 700; }
 
   .spend-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -858,46 +872,88 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 </head>
 <body>
 
-<!-- ======================= 로그인 화면 ======================= -->
+<!-- ======================= 로그인 / 회원가입 화면 (v14) ======================= -->
 <div id="loginScreen" class="login-screen">
-  <div class="login-card">
-    <div class="login-brand">
-      <div class="login-logo">설</div>
-      <div>
-        <div class="login-title">ILK 설비·공무 관리</div>
-        <div class="login-sub">(주)아이엘케이 설비팀</div>
+  <div class="auth-shell">
+    <div class="auth-brand">
+      <div class="auth-logo">ILK</div>
+      <div class="auth-brand-sub">(주)아이엘케이 설비·공무 관리</div>
+    </div>
+    <div class="auth-divider" aria-hidden="true"></div>
+    <div class="auth-side">
+
+      <!-- 로그인 -->
+      <div id="loginPane" class="auth-pane">
+        <div class="field-box">
+          <label class="field-label" for="loginEmpNo">사원번호</label>
+          <input class="input" id="loginEmpNo" type="text" maxlength="30" placeholder="사원번호" autocomplete="username" autocapitalize="characters" spellcheck="false">
+        </div>
+        <div class="field-box">
+          <label class="field-label" for="loginPassword">비밀번호</label>
+          <input class="input" id="loginPassword" type="password" maxlength="100" placeholder="비밀번호" autocomplete="current-password">
+        </div>
+        <div class="auth-link-row">
+          <button type="button" class="btn-link" id="btnSignupLink">회원가입</button>
+        </div>
+        <div id="loginMsg" class="login-msg"></div>
+        <button type="button" class="btn-login-full btn-login-grad" id="btnLogin">로그인</button>
+        <label class="auto-login-row" for="autoLoginChk">
+          <input type="checkbox" id="autoLoginChk" checked>
+          <span>자동 로그인</span>
+        </label>
       </div>
+
+      <!-- 회원가입 -->
+      <div id="signupPane" class="auth-pane hidden">
+        <div class="field-box">
+          <label class="field-label" for="signEmpNo">사원번호</label>
+          <input class="input" id="signEmpNo" type="text" maxlength="30" placeholder="사원번호" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        </div>
+        <div class="field-box">
+          <label class="field-label" for="signPassword">비밀번호</label>
+          <input class="input" id="signPassword" type="password" maxlength="100" placeholder="비밀번호" autocomplete="new-password">
+        </div>
+        <div class="field-box">
+          <label class="field-label" for="signName">이름</label>
+          <input class="input" id="signName" type="text" maxlength="30" placeholder="이름" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field-box">
+          <label class="field-label" for="signTitle">직책</label>
+          <select class="input" id="signTitle">
+            <option value="">직책을 선택하세요</option>
+            <optgroup label="현장 · Lv.1">
+              <option value="직장">직장</option>
+              <option value="반장">반장</option>
+            </optgroup>
+            <optgroup label="사무실 · Lv.2">
+              <option value="매니저">매니저</option>
+              <option value="책임매니저">책임매니저</option>
+              <option value="팀장">팀장</option>
+              <option value="본부장">본부장</option>
+              <option value="공장장">공장장</option>
+              <option value="상무">상무</option>
+              <option value="전무">전무</option>
+              <option value="대표">대표</option>
+              <option value="사장">사장</option>
+              <option value="회장">회장</option>
+            </optgroup>
+          </select>
+        </div>
+        <div id="signupMsg" class="login-msg"></div>
+        <button type="button" class="btn-login-full btn-login-grad" id="btnSignup">회원가입</button>
+        <div class="login-help">비밀번호는 4자 이상 · 현장(직장·반장)은 Lv.1, 사무실은 Lv.2로 자동 가입됩니다.</div>
+        <div class="auth-link-row">
+          <button type="button" class="btn-link" id="btnBackLogin">로그인으로 돌아가기</button>
+        </div>
+      </div>
+
+      <div class="auth-foot">
+        <button type="button" class="btn-link" id="btnInstallGuide">앱 설치 안내</button>
+        <span class="auth-foot-sep" aria-hidden="true">·</span>
+        <button type="button" class="btn-link" id="btnLoginSettings">⚙️ 서버 주소 설정</button>
+      </div>
+      <button type="button" class="btn-link hidden" id="btnRetryAuto">저장된 로그인으로 다시 시도</button>
     </div>
-
-    <div class="login-code-label">코드 입력</div>
-    <div class="code-dots" id="codeDots"></div>
-
-    <div class="login-name-label" id="loginNameLabel">사용자 이름</div>
-    <input class="login-name" id="loginName" type="text" maxlength="20" placeholder="사용자 이름" autocomplete="off" autocapitalize="off" spellcheck="false">
-
-    <div id="loginMsg" class="login-msg"></div>
-
-    <div class="keypad" id="keypad">
-      <button type="button" class="key-btn" data-key="1">1</button>
-      <button type="button" class="key-btn" data-key="2">2</button>
-      <button type="button" class="key-btn" data-key="3">3</button>
-      <button type="button" class="key-btn" data-key="4">4</button>
-      <button type="button" class="key-btn" data-key="5">5</button>
-      <button type="button" class="key-btn" data-key="6">6</button>
-      <button type="button" class="key-btn" data-key="7">7</button>
-      <button type="button" class="key-btn" data-key="8">8</button>
-      <button type="button" class="key-btn" data-key="9">9</button>
-      <button type="button" class="key-btn key-fn" id="keyBack" aria-label="지우기">←</button>
-      <button type="button" class="key-btn" data-key="0">0</button>
-      <button type="button" class="key-btn key-blank" tabindex="-1" aria-hidden="true">·</button>
-    </div>
-    <button type="button" class="btn-login-full" id="keyLogin">로그인</button>
-
-    <div class="login-links">
-      <button type="button" class="btn-link" id="btnInstallGuide">앱 설치 안내</button>
-      <button type="button" class="btn-link" id="btnLoginSettings">⚙️ 서버 주소 설정</button>
-    </div>
-    <button type="button" class="btn-link hidden" id="btnRetryAuto">저장된 로그인으로 다시 시도</button>
   </div>
 </div>
 
@@ -1176,7 +1232,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     </div>
     <div class="pill-tabs" id="adminSubtabs" role="tablist">
       <button type="button" class="pill-btn active" data-asub="trash">휴지통 복구</button>
-      <button type="button" class="pill-btn" data-asub="users">코드 · 사용자 관리</button>
+      <button type="button" class="pill-btn" data-asub="users">회원 · 사용자 관리</button>
       <button type="button" class="pill-btn" data-asub="ocr">Vision API 사용량</button>
     </div>
 
@@ -1190,8 +1246,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
     <div id="asub-users" class="col-list hidden">
       <section class="card">
-        <div class="sec-title"><span>🔑 코드 · 사용자 관리</span><button type="button" class="btn-query" id="btnRefreshUsers">조회</button></div>
-        <div class="tiny-note" id="userSummary" style="margin-bottom:10px;">등록된 코드는 직원 폰에서 처음 앱을 켤 때 사용자 코드 + 이름으로 활성화됩니다. 토글을 끄면 그 폰은 즉시 차단됩니다.</div>
+        <div class="sec-title"><span>🔑 회원 · 사용자 관리</span><button type="button" class="btn-query" id="btnRefreshUsers">조회</button></div>
+        <div class="tiny-note" id="userSummary" style="margin-bottom:10px;">회원가입한 직원과 기존 코드 계정이 표시됩니다. 레벨을 바꾸거나 사용 중지할 수 있습니다.</div>
         <div id="userList" class="user-grid"></div>
       </section>
     </div>
@@ -1486,6 +1542,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // ==========================================================================
   var LS_URL = 'ilk_v7_api_url';
   var LS_TOKEN = 'ilk_v7_token';
+  var LS_AUTO = 'ilk_v7_auto_login';
   var LS_DRAFT = 'ilk_v7_freeze_draft';
   var LS_PENDING_ID = 'ilk_v7_freeze_pending_id';
 
@@ -1530,7 +1587,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     ocr: { mode: 'in', matched: null, pendingPayload: null, seq: 0 }
   };
 
-  var loginCode = '';
   var draft = { date: '', time: '', temp: '', statuses: {}, notes: {} };
 
   // ==========================================================================
@@ -1547,6 +1603,16 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
   function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
   function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function ssGet(k, fb) { try { var v = sessionStorage.getItem(k); return v === null ? fb : v; } catch (e) { return fb; } }
+  function ssSet(k, v) { try { sessionStorage.setItem(k, String(v)); } catch (e) {} }
+  function ssDel(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+  // 자동 로그인 ON → localStorage(30일 유지) / OFF → sessionStorage(앱·브라우저를 닫으면 해제)
+  function getStoredToken() { return lsGet(LS_TOKEN, '') || ssGet(LS_TOKEN, ''); }
+  function storeToken(token, remember) {
+    lsDel(LS_TOKEN); ssDel(LS_TOKEN);
+    if (remember) lsSet(LS_TOKEN, token); else ssSet(LS_TOKEN, token);
+  }
+  function clearStoredToken() { lsDel(LS_TOKEN); ssDel(LS_TOKEN); }
 
   function kstTodayStr() {
     var now = new Date();
@@ -1614,7 +1680,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     state.token = '';
     state.user = null;
     state.greeting = '';
-    lsDel(LS_TOKEN);
+    clearStoredToken();
     setTimeout(function () {
       showLoginScreen((json && json.error) ? json.error : '로그인이 만료되었습니다. 다시 로그인해 주세요.', blocked ? 'bad big' : 'bad');
     }, 0);
@@ -1700,9 +1766,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
 
   // ==========================================================================
-  // 4. 로그인 / 로그아웃 — 코드 + 사용자 이름 최초 활성화(학습) + 환영 인사
+  // 4. 로그인 · 회원가입 · 로그아웃 — 사원번호+비밀번호 회원가입제 (Lv.1~3)
   // ==========================================================================
-  var LS_LAST_NAME = 'ilk_v7_last_login_name';
+  var LS_LAST_EMP = 'ilk_v7_last_emp_no';
   var LS_DEVICE_ID = 'ilk_v7_device_id';
   function getDeviceId() {
     var id = lsGet(LS_DEVICE_ID, '');
@@ -1727,6 +1793,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       .replace(/\s+/g, ' ')
       .trim();
   }
+  function normalizeEmpNo(v) {
+    return String(v === undefined || v === null ? '' : v).trim().toUpperCase().replace(/\s+/g, '');
+  }
   function greetingPrefix(role) {
     if (role === 'allrounder') return '올라운더';
     if (role === 'admin') return '관리자';
@@ -1740,84 +1809,160 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     return (p ? (p + ' ') : '') + n + '님, 반갑습니다!';
   }
 
-  function renderCodeDisplay() {
-    var el = $('codeDots');
-    el.innerHTML = '';
-    var n = loginCode.length < 4 ? 4 : loginCode.length;
-    for (var i = 0; i < n; i++) {
-      var d = document.createElement('span');
-      d.className = 'code-dot' + (loginCode.length > i ? ' filled' : '');
-      el.appendChild(d);
+  // 레벨(Lv.1 ~ Lv.3) 표시 도우미
+  function userLevel(u) {
+    if (u) {
+      var n = Number(u.level);
+      if (n === 1 || n === 2 || n === 3) return n;
+      if (u.role === 'allrounder') return 3;
+      if (u.role === 'admin') return 2;
     }
+    return 1;
   }
-  function showLoginMsg(msg, kind) {
-    var el = $('loginMsg');
+  function levelLabel(level) { return 'Lv.' + level; }
+  function levelDesc(level) {
+    if (level === 3) return 'Lv.3 · 전체 기능';
+    if (level === 2) return 'Lv.2 · 사무실 (읽기 전용)';
+    return 'Lv.1 · 현장';
+  }
+  function roleDesc(r) {
+    if (r === 'allrounder') return 'Lv.3 · 전체 기능';
+    if (r === 'admin') return 'Lv.2 · 사무실 · 확인 전용 (읽기)';
+    return 'Lv.1 · 현장';
+  }
+
+  function setLoginMsg(id, msg, kind) {
+    var el = $(id);
+    if (!el) return;
     el.textContent = msg || '';
     el.className = 'login-msg' + (kind ? ' ' + kind : '');
   }
+  function showLoginMsg(msg, kind) { setLoginMsg('loginMsg', msg, kind); }
+  function showSignupMsg(msg, kind) { setLoginMsg('signupMsg', msg, kind); }
+
+  var authView = 'login';
+  function switchAuthView(view, noFocus) {
+    authView = view === 'signup' ? 'signup' : 'login';
+    setHidden($('loginPane'), authView !== 'login');
+    setHidden($('signupPane'), authView !== 'signup');
+    showLoginMsg('', '');
+    showSignupMsg('', '');
+    if (noFocus) return;
+    var empEl = authView === 'signup' ? $('signEmpNo') : $('loginEmpNo');
+    if (empEl) setTimeout(function () { try { empEl.focus(); } catch (e) {} }, 60);
+  }
+
   function showLoginScreen(msg, kind) {
     setHidden($('appScreen'), true);
     setHidden($('loginScreen'), false);
     document.body.classList.remove('app-mode');
-    loginCode = '';
-    renderCodeDisplay();
-    var nf = $('loginName');
-    if (nf) { nf.value = lsGet(LS_LAST_NAME, ''); nf.classList.remove('need'); }
+    switchAuthView('login', true);
+    var chk = $('autoLoginChk');
+    if (chk) chk.checked = (lsGet(LS_AUTO, '1') !== '0');
+    var emp = $('loginEmpNo');
+    if (emp) { if (!emp.value) emp.value = lsGet(LS_LAST_EMP, ''); emp.classList.remove('need'); }
+    if ($('loginPassword')) { $('loginPassword').value = ''; $('loginPassword').classList.remove('need'); }
     showLoginMsg(msg || '', kind || '');
   }
-  function pressKey(k) {
-    if (loginCode.length >= 20) return;
-    loginCode += k;
-    renderCodeDisplay();
+
+  // 로그인·회원가입 성공 공통 처리 (자동 로그인 ON → localStorage / OFF → sessionStorage)
+  function finishAuth(res, noticeMsg) {
+    var remember = true;
+    var chk = $('autoLoginChk');
+    if (chk) remember = !!chk.checked;
+    lsSet(LS_AUTO, remember ? '1' : '0');
+    state.token = res.token;
+    storeToken(res.token, remember);
+    if (res.user) {
+      if (res.user.empNo) lsSet(LS_LAST_EMP, res.user.empNo);
+      applyUser(res.user);
+    }
+    if ($('loginPassword')) $('loginPassword').value = '';
+    if ($('signPassword')) $('signPassword').value = '';
+    enterApp(res.greeting);
+    if (res.notice) showToast(res.notice, 4500);
+    if (noticeMsg) showToast(noticeMsg, 3000);
   }
-  function pressBack() {
-    loginCode = loginCode.slice(0, -1);
-    renderCodeDisplay();
+
+  function loginErrorText(err) {
+    var msg = (err && err.message) ? err.message : '로그인 실패';
+    if (err && err.code === 'LOCKED' && err.data && err.data.retryAfterSec) {
+      msg = err.message + ' (' + err.data.retryAfterSec + '초 후 다시 시도)';
+    }
+    return msg;
   }
+  function isBlockingLoginError(err) {
+    return !!err && (err.code === 'ACCOUNT_DISABLED' || err.code === 'DEVICE_MISMATCH');
+  }
+
   function doLogin() {
     if (state.loggingIn) return;
-    if (loginCode.length < 4) {
-      showLoginMsg('코드를 4자리 이상 입력해 주세요.', 'warn');
-      return;
-    }
-    var nameField = $('loginName');
-    var nameVal = cleanLoginName(nameField.value);
+    var empEl = $('loginEmpNo');
+    var pwEl = $('loginPassword');
+    var empNo = normalizeEmpNo(empEl.value);
+    var pw = pwEl.value || '';
+    empEl.classList.remove('need');
+    pwEl.classList.remove('need');
+    if (!empNo) { showLoginMsg('사원번호를 입력해 주세요.', 'warn'); try { empEl.focus(); } catch (e) {} return; }
+    if (!pw) { pwEl.classList.add('need'); showLoginMsg('비밀번호를 입력해 주세요.', 'warn'); try { pwEl.focus(); } catch (e) {} return; }
     state.loggingIn = true;
     showLoginMsg('로그인 확인 중...', '');
-    apiCall('login', { code: loginCode, name: nameVal, deviceId: getDeviceId() }).then(function (res) {
+    apiCall('login', { empNo: empNo, password: pw, deviceId: getDeviceId() }).then(function (res) {
       state.loggingIn = false;
-      loginCode = '';
-      renderCodeDisplay();
-      nameField.value = '';
-      nameField.classList.remove('need');
-      lsSet(LS_TOKEN, res.token);
-      if (res.user && res.user.displayName) lsSet(LS_LAST_NAME, res.user.displayName);
-      state.token = res.token;
-      applyUser(res.user);
-      enterApp(res.greeting);
-      if (res.notice) showToast(res.notice, 4500);
+      finishAuth(res);
     }).catch(function (err) {
       state.loggingIn = false;
-      // 이름이 비어 미등록 코드라면: 코드는 그대로 두고 이름 칸만 비춰 준다.
-      if (err.code === 'NAME_REQUIRED') {
-        nameField.classList.add('need');
-        showLoginMsg(err.message || '처음 등록 시 사용자 이름을 입력해 주세요.', 'bad big');
-        setTimeout(function () { try { nameField.focus(); } catch (e) {} }, 60);
-        return;
-      }
-      loginCode = '';
-      renderCodeDisplay();
-      var msg = err.message || '로그인 실패';
-      if (err.code === 'LOCKED' && err.data && err.data.retryAfterSec) {
-        msg = err.message + ' (' + err.data.retryAfterSec + '초 후 다시 시도)';
-      }
-      if (err.code === 'ACCOUNT_DISABLED' || err.code === 'DEVICE_MISMATCH') {
-        showLoginMsg(msg, 'bad big');
+      var msg = loginErrorText(err);
+      if (err.code === 'PASSWORD_REQUIRED' || err.code === 'BAD_CREDENTIALS') pwEl.classList.add('need');
+      if (err.code === 'BAD_EMP_NO') empEl.classList.add('need');
+      if (isBlockingLoginError(err)) showLoginMsg(msg, 'bad big');
+      else showLoginMsg(msg, 'bad');
+    });
+  }
+
+  function doSignup() {
+    if (state.loggingIn) return;
+    var empEl = $('signEmpNo');
+    var pwEl = $('signPassword');
+    var empNo = normalizeEmpNo(empEl.value);
+    var pw = pwEl.value || '';
+    var nm = cleanLoginName($('signName').value);
+    var title = $('signTitle').value || '';
+    empEl.classList.remove('need');
+    pwEl.classList.remove('need');
+    if (!empNo) { showSignupMsg('사원번호를 입력해 주세요.', 'warn'); try { empEl.focus(); } catch (e) {} return; }
+    if (!/^[A-Z0-9][A-Z0-9_-]{1,29}$/.test(empNo)) { empEl.classList.add('need'); showSignupMsg('사원번호는 영문/숫자 2~30자로 입력해 주세요.', 'bad'); try { empEl.focus(); } catch (e) {} return; }
+    if (!pw || pw.length < 4) { pwEl.classList.add('need'); showSignupMsg('비밀번호는 4자 이상 입력해 주세요.', 'warn'); try { pwEl.focus(); } catch (e) {} return; }
+    if (!nm) { showSignupMsg('이름을 입력해 주세요.', 'warn'); try { $('signName').focus(); } catch (e) {} return; }
+    if (!title) { showSignupMsg('직책을 선택해 주세요.', 'warn'); try { $('signTitle').focus(); } catch (e) {} return; }
+    state.loggingIn = true;
+    showSignupMsg('회원가입 처리 중...', '');
+    apiCall('signup', { empNo: empNo, password: pw, name: nm, title: title, deviceId: getDeviceId() }).then(function (res) {
+      state.loggingIn = false;
+      $('signEmpNo').value = '';
+      $('signName').value = '';
+      $('signTitle').value = '';
+      finishAuth(res, '회원가입이 완료되었습니다. ' + levelLabel(userLevel(res.user)) + '로 바로 사용합니다.');
+    }).catch(function (err) {
+      state.loggingIn = false;
+      var msg = (err && err.message) ? err.message : '회원가입 실패';
+      if (err && err.code === 'DUPLICATE_EMP_NO') {
+        empEl.classList.add('need');
+        showSignupMsg(msg, 'bad big');
+        try { empEl.focus(); } catch (e) {}
+      } else if (err && err.code === 'BAD_EMP_NO') {
+        empEl.classList.add('need');
+        showSignupMsg(msg, 'bad');
+        try { empEl.focus(); } catch (e) {}
+      } else if (err && err.code === 'BAD_PASSWORD') {
+        pwEl.classList.add('need');
+        showSignupMsg(msg, 'bad');
       } else {
-        showLoginMsg(msg, 'bad');
+        showSignupMsg(msg, 'bad');
       }
     });
   }
+
   function applyUser(user) {
     state.user = user || null;
   }
@@ -1825,7 +1970,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     state.token = '';
     state.user = null;
     state.greeting = '';
-    lsDel(LS_TOKEN);
+    clearStoredToken();
     showLoginScreen('로그아웃되었습니다.', '');
   }
   function logout() {
@@ -1836,11 +1981,10 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
 
   function tryAutoLogin() {
-    state.token = lsGet(LS_TOKEN, '');
+    state.token = getStoredToken();
     if (!state.token) {
-      // 마지막에 쓰던 이름이 있으면 이름 칸에 미리 채워 둔다(다음에 편하게 로그인).
-      var last = lsGet(LS_LAST_NAME, '');
-      if (last && $('loginName') && !$('loginName').value) $('loginName').value = last;
+      var lastEmp = lsGet(LS_LAST_EMP, '');
+      if (lastEmp && $('loginEmpNo') && !$('loginEmpNo').value) $('loginEmpNo').value = lastEmp;
       showLoginScreen();
       return;
     }
@@ -1853,7 +1997,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         state.token = '';
         state.user = null;
         state.greeting = '';
-        lsDel(LS_TOKEN);
+        clearStoredToken();
         showLoginScreen(err.message || '다시 로그인해 주세요.', err.code === 'ACCOUNT_DISABLED' ? 'bad big' : 'bad');
       } else if (err.code === 'NO_URL') {
         showLoginScreen('⚙️ 서버 주소 설정을 먼저 해 주세요.', 'warn');
@@ -1871,20 +2015,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var u = state.user;
     if (!u) return;
     var rb = $('roleBadge');
-    var txt = u.role === 'allrounder' ? ('올라운더 · ' + u.codeLabel)
-      : (u.role === 'admin' ? '관리자 · 확인 전용 (읽기)' : u.displayName);
-    var rbt = $('roleBadgeText'); if (rbt) rbt.textContent = txt; else rb.textContent = txt;
+    var lvl = userLevel(u);
+    var rbt = $('roleBadgeText');
+    if (rbt) rbt.textContent = levelLabel(lvl); else rb.textContent = levelLabel(lvl);
     rb.className = 'role-badge role-' + u.role;
-    $('headerSub').textContent = u.role === 'worker'
-      ? u.displayName
-      : (u.displayName + ' · ' + roleDesc(u.role));
+    // 상단 제목 바로 밑에 이름 + 직책을 작게 표시 (예: 임상수 매니저)
+    $('headerSub').textContent = u.displayName || '';
     $('freezeInspector').textContent = u.displayName;
-    renderServerSummary();
     renderConnectionPill();
-  }
-  function renderServerSummary() {
-    var url = resolveApiUrl(getConfiguredUrl());
-    if ($('homeInfoServer')) $('homeInfoServer').textContent = url || '미설정';
   }
   function renderConnectionPill() {
     var dot = $('roleConnDot');
@@ -1892,19 +2030,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var connected = !!resolveApiUrl(getConfiguredUrl()) && !!state.connected;
     if (dot) dot.className = connected ? 'conn-dot ok' : 'conn-dot';
     if (rb) rb.title = connected ? '서버 연결됨' : '서버 미연결';
-    var pill = $('connPill');
-    var txt = $('connText');
-    if (!pill || !txt) return;
-    if (!resolveApiUrl(getConfiguredUrl())) {
-      pill.className = 'status-pill warn';
-      txt.textContent = '서버 주소 미설정';
-    } else if (state.connected) {
-      pill.className = 'status-pill ok';
-      txt.textContent = '서버 연결됨';
-    } else {
-      pill.className = 'status-pill';
-      txt.textContent = '연결 확인 중';
-    }
   }
 
   var welcomeTimer = null;
@@ -1990,9 +2115,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   function renderHome() {
     var u = state.user;
     if (!u) return;
-    if ($('homeGreeting')) $('homeGreeting').textContent = state.greeting || (u.displayName + '님, 안녕하세요');
-    if ($('homeUserLine')) $('homeUserLine').textContent = u.role === 'worker' ? u.displayName : (u.codeLabel + ' · ' + u.displayName);
-
     $('tileFreezeTitle').textContent = '동파';
     var lastLog = state.logs && state.logs.length ? state.logs[0] : null;
     if ($('tileFreezeDesc')) $('tileFreezeDesc').textContent = '';
@@ -2069,14 +2191,10 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         : '최근 동파 점검 기록이 없습니다.';
     }
 
-    if ($('homeInfoName')) $('homeInfoName').textContent = u.displayName;
-    if ($('homeInfoCode')) $('homeInfoCode').textContent = u.codeLabel;
-    if ($('homeInfoRole')) $('homeInfoRole').textContent = roleDesc(u.role);
     var _mg2 = $('homeMenuGrid');
     if (_mg2) _mg2.classList.toggle('cols-2', !isAllrounder());
     updateHomeClock();
     fetchHomeWeather();
-    renderServerSummary();
     renderConnectionPill();
   }
 
@@ -3266,7 +3384,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
 
   // ==========================================================================
-  // 12. 관리 탭 (올라운더) — 휴지통 · Vision 사용량 · 코드/사용자 관리
+  // 12. 관리 탭 (Lv.3) — 휴지통 · Vision 사용량 · 회원/사용자 관리
   // ==========================================================================
   function loadAdminTab() {
     if (!isAllrounder()) return;
@@ -3377,67 +3495,117 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     });
   }
 
-  // ---------- 코드 · 사용자 관리 ----------
+  // ---------- 회원 · 사용자 관리 ----------
   function loadUsers() {
     return apiCall('admin_users_list', {}).then(function (res) {
       state.users = Array.isArray(res.users) ? res.users : [];
       renderUsers();
     }).catch(handleApiError);
   }
-  function roleFullName(r) {
-    if (r === 'allrounder') return '올라운더 (전체)';
-    if (r === 'admin') return '관리자 (읽기 전용)';
-    return '';
+  function levelChipHtml(u) {
+    var lv = userLevel(u);
+    return '<span class="level-chip lv' + lv + '">Lv.' + lv + '</span>';
   }
   function renderUsers() {
     var box = $('userList');
     box.innerHTML = '';
-    var actCount = 0;
-    for (var a = 0; a < state.users.length; a++) { if (state.users[a].activated) actCount++; }
+    var actCount = 0, memberCount = 0;
+    for (var a = 0; a < state.users.length; a++) {
+      if (state.users[a].activated) actCount++;
+      if (state.users[a].isMember) memberCount++;
+    }
     var sum = $('userSummary');
     if (sum) {
-      sum.textContent = '등록(활성화) 완료 ' + actCount + ' / ' + state.users.length + '개 슬롯 · 코드를 준 직원 폰에서 처음 앱을 켤 때 사용자 코드 + 이름을 입력하면 등록됩니다. 토글을 끄면 그 폰은 즉시 차단됩니다.';
+      sum.textContent = '가입 회원 ' + memberCount + '명 · 전체 ' + state.users.length + '개 계정 · 사원번호+비밀번호로 로그인합니다. 레벨 변경은 즉시 적용되고, 사용 중지(토글 끔)는 그 계정을 즉시 차단합니다.';
     }
     for (var i = 0; i < state.users.length; i++) {
       (function (u) {
+        var lv = userLevel(u);
         var card = document.createElement('div');
         card.className = 'user-card' + (u.active ? '' : ' inactive');
-        var actBadge = u.activated
-          ? ('<span class="badge badge-act">활성화 완료' + (u.activatedAt ? (' · ' + escapeHtml(u.activatedAt)) : '') + '</span>')
-          : '<span class="badge badge-na">미등록 (첫 로그인 때 이름 등록)</span>';
+        var actBadge = u.isMember
+          ? ('<span class="badge badge-act">회원가입 완료' + (u.activatedAt ? (' · ' + escapeHtml(u.activatedAt)) : '') + '</span>')
+          : (u.activated
+              ? ('<span class="badge badge-act">활성화 완료' + (u.activatedAt ? (' · ' + escapeHtml(u.activatedAt)) : '') + '</span>')
+              : '<span class="badge badge-na">미등록 (기존 코드)</span>');
         var statusChip = u.active
           ? '<span class="chip chip-ok">사용</span>'
           : '<span class="chip chip-bad">사용 중지</span>';
+        var empText = u.empNo || u.codeLabel;
+        var roleTxt = (u.role === 'admin' && lv === 3) ? 'Lv.3 · 읽기 전용 (리포트 봇)' : levelDesc(lv);
         card.innerHTML =
           '<div class="user-head">' +
-            '<span class="code-chip">' + escapeHtml(u.codeLabel) + '</span>' +
+            levelChipHtml(u) +
             '<div class="user-main">' +
-              '<div class="user-name">' + escapeHtml(u.displayName) + '</div>' +
-              '<div class="user-meta">' + escapeHtml(roleFullName(u.role)) +
-                (u.lastLoginAt ? (' · 최근 로그인 ' + escapeHtml(u.lastLoginAt)) : ' · 로그인 기록 없음') + '</div>' +
+              '<div class="user-name">' + escapeHtml(u.name || u.displayName) +
+                (u.positionTitle ? ' <span class="user-sub">' + escapeHtml(u.positionTitle) + '</span>' : '') +
+              '</div>' +
+              '<div class="user-meta">사원번호 ' + escapeHtml(empText) +
+                (u.isMember ? '' : (' · 코드 ' + escapeHtml(u.codeLabel))) +
+                ' · ' + escapeHtml(roleTxt) +
+                (u.lastLoginAt ? (' · 최근 로그인 ' + escapeHtml(u.lastLoginAt)) : ' · 로그인 기록 없음') +
+              '</div>' +
             '</div>' +
             statusChip +
           '</div>' +
           '<div class="user-tags">' + actBadge +
-            (u.active ? '' : ' <span class="c-bad">이 코드는 지금 앱을 쓸 수 없습니다</span>') +
+            (u.isMember ? ' <span class="badge badge-na">비밀번호 로그인</span>' : (u.empNo ? ' <span class="badge badge-na">사원번호 등록됨</span>' : ' <span class="badge badge-na">코드 로그인</span>')) +
+            (u.active ? '' : ' <span class="c-bad">이 계정은 지금 앱을 쓸 수 없습니다</span>') +
           '</div>';
+
+        // 레벨 선택 (Lv.1 / Lv.2 / Lv.3) — Lv.3 전용 관리 기능
+        var lvRow = document.createElement('div');
+        lvRow.className = 'level-pick';
+        var lvNames = [1, 2, 3];
+        for (var li = 0; li < lvNames.length; li++) {
+          (function (n) {
+            var lb = document.createElement('button');
+            lb.type = 'button';
+            lb.className = 'btn-sub' + (lv === n ? ' on' : '');
+            lb.textContent = 'Lv.' + n;
+            lb.disabled = (lv === n);
+            lb.onclick = function () { askChangeLevel(u, n); };
+            lvRow.appendChild(lb);
+          })(lvNames[li]);
+        }
+        card.appendChild(lvRow);
+
         var acts = document.createElement('div');
         acts.className = 'user-act-row';
         var btnWrap = document.createElement('div');
         btnWrap.className = 'user-actions';
+
         var bName = document.createElement('button');
         bName.type = 'button'; bName.className = 'btn-sub'; bName.textContent = '이름 변경';
         bName.onclick = function () { askEditName(u); };
-        var bCode = document.createElement('button');
-        bCode.type = 'button'; bCode.className = 'btn-sub'; bCode.textContent = '코드 변경';
-        bCode.onclick = function () { askEditCode(u); };
+        btnWrap.appendChild(bName);
+
+        var bEmp = document.createElement('button');
+        bEmp.type = 'button'; bEmp.className = 'btn-sub'; bEmp.textContent = u.empNo ? '사원번호 변경' : '사원번호 등록';
+        bEmp.onclick = function () { askEditEmpNo(u); };
+        btnWrap.appendChild(bEmp);
+
+        if (u.empNo || u.isMember) {
+          var bPw = document.createElement('button');
+          bPw.type = 'button'; bPw.className = 'btn-sub'; bPw.textContent = '비밀번호 초기화';
+          bPw.onclick = function () { askResetPassword(u); };
+          btnWrap.appendChild(bPw);
+        }
+        if (!u.isMember) {
+          var bCode = document.createElement('button');
+          bCode.type = 'button'; bCode.className = 'btn-sub'; bCode.textContent = '코드 변경';
+          bCode.onclick = function () { askEditCode(u); };
+          btnWrap.appendChild(bCode);
+        }
+
         var bToggle = document.createElement('button');
         bToggle.type = 'button';
         bToggle.className = u.active ? 'btn-soft-danger' : 'btn-soft-info';
         bToggle.textContent = u.active ? '사용 중지하기' : '사용 재개';
         bToggle.onclick = function () { askToggleActive(u); };
-        btnWrap.appendChild(bName); btnWrap.appendChild(bCode); btnWrap.appendChild(bToggle);
-        if (u.role !== 'allrounder') {
+        btnWrap.appendChild(bToggle);
+
+        if (u.role !== 'allrounder' && !u.isMember) {
           var bDev = document.createElement('button');
           bDev.type = 'button';
           bDev.className = 'btn-sub';
@@ -3445,27 +3613,25 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
           bDev.disabled = !u.deviceBound;
           bDev.style.opacity = u.deviceBound ? '1' : '.5';
           bDev.onclick = function () {
-            openConfirmModal(
-              '기기 초기화',
-              u.codeLabel + ' (' + u.displayName + ') 계정의 등록 기기를 해제합니다.\n기존 휴대폰은 로그아웃되고, 다음 로그인하는 휴대폰이 새로 고정됩니다.',
-              '기기 초기화',
-              function () {
+            openConfirm('기기 초기화',
+              '<b>' + escapeHtml(u.codeLabel) + '</b> (' + escapeHtml(u.displayName) + ') 계정의 등록 기기를 해제합니다.<br>이후 다음 로그인하는 기기가 새로 등록됩니다.',
+              '기기 초기화', true, function () {
                 apiCall('admin_user_update', { codeLabel: u.codeLabel, resetDevice: true }).then(function (res) {
                   state.users = Array.isArray(res.users) ? res.users : state.users;
                   renderUsers();
                   showToast('기기를 초기화했습니다.');
                 }).catch(handleApiError);
-              }
-            );
+              });
           };
           btnWrap.appendChild(bDev);
         }
+
         var sw = document.createElement('label');
         sw.className = 'switch';
         var cb = document.createElement('input');
         cb.type = 'checkbox';
         cb.checked = !!u.active;
-        cb.setAttribute('aria-label', u.codeLabel + ' 코드 사용 활성화');
+        cb.setAttribute('aria-label', u.codeLabel + ' 계정 사용 활성화');
         cb.onchange = function () { askToggleActive(u); };
         var track = document.createElement('span');
         track.className = 'switch-track';
@@ -3479,21 +3645,75 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
   }
   function askEditName(u) {
-    openInputModal('이름 변경', '새 이름 (코드 ' + u.codeLabel + ')', u.displayName, '예: 현장자 3', 'text', function (val) {
+    openInputModal('이름 변경', '새 이름 (' + (u.empNo || u.codeLabel) + ')', u.name || u.displayName, '예: 김철수', 'text', function (val) {
       var v = String(val || '').trim();
       if (!v) { showToast('이름을 입력해 주세요.'); return false; }
       apiCall('admin_user_update', { codeLabel: u.codeLabel, displayName: v }).then(function (res) {
         state.users = Array.isArray(res.users) ? res.users : state.users;
         if (res.user && state.user && state.user.codeLabel === res.user.codeLabel) {
           state.user.displayName = res.user.displayName;
+          state.user.name = res.user.name;
           renderUserHeader();
           renderHome();
         }
         renderUsers();
-        showToast('이름을 "' + v + '"(으)로 바꿨습니다.');
+        showToast('이름을 "' + ((res.user && res.user.displayName) ? res.user.displayName : v) + '"(으)로 바꿨습니다.');
       }).catch(handleApiError);
       return true;
     });
+  }
+  function askEditEmpNo(u) {
+    openInputModal(u.empNo ? '사원번호 변경' : '사원번호 등록', '새 사원번호 (영문/숫자 2~30자)', u.empNo || '', '예: 2026001', 'text', function (val) {
+      var v = normalizeEmpNo(val);
+      if (!/^[A-Z0-9][A-Z0-9_-]{1,29}$/.test(v)) { showToast('사원번호는 영문/숫자 2~30자로 입력해 주세요.'); return false; }
+      if (v === (u.empNo || '')) { showToast('현재 사원번호와 같습니다.'); return false; }
+      openConfirm('사원번호 ' + (u.empNo ? '변경' : '등록'),
+        '<b>' + escapeHtml(u.name || u.displayName) + '</b> 계정의 사원번호를 <b>' + escapeHtml(v) + '</b>(으)로 ' + (u.empNo ? '바꿀까요?' : '등록할까요?'),
+        '저장', false, function () {
+          apiCall('admin_user_update', { codeLabel: u.codeLabel, newEmpNo: v }).then(function (res) {
+            state.users = Array.isArray(res.users) ? res.users : state.users;
+            renderUsers();
+            showToast('사원번호를 ' + v + '(으)로 저장했습니다.');
+          }).catch(function (err) { renderUsers(); handleApiError(err); });
+        });
+      return true;
+    });
+  }
+  function askResetPassword(u) {
+    openInputModal('비밀번호 초기화', '임시 비밀번호 (4자 이상) — ' + (u.name || u.displayName) + ' (' + (u.empNo || u.codeLabel) + ')', '', '4자 이상', 'text', function (val) {
+      var v = String(val === undefined || val === null ? '' : val);
+      if (v.length < 4) { showToast('비밀번호는 4자 이상 입력해 주세요.'); return false; }
+      openConfirm('비밀번호 초기화',
+        '<b>' + escapeHtml(u.name || u.displayName) + '</b> (' + escapeHtml(u.empNo || u.codeLabel) + ') 계정의 비밀번호를 임시 비밀번호로 바꿀까요?<br>기존 로그인은 모두 해제되고, 새 비밀번호로 다시 로그인해야 합니다.',
+        '초기화', true, function () {
+          apiCall('admin_user_update', { codeLabel: u.codeLabel, resetPassword: v }).then(function (res) {
+            state.users = Array.isArray(res.users) ? res.users : state.users;
+            renderUsers();
+            showToast('임시 비밀번호로 바꿨습니다. 직원에게 전달해 주세요.');
+          }).catch(handleApiError);
+        });
+      return true;
+    });
+  }
+  function askChangeLevel(u, nextLevel) {
+    var cur = userLevel(u);
+    if (cur === nextLevel) return;
+    openConfirm('레벨 변경 (' + levelLabel(cur) + ' → ' + levelLabel(nextLevel) + ')',
+      '<b>' + escapeHtml(u.name || u.displayName) + '</b> (사원번호 ' + escapeHtml(u.empNo || u.codeLabel) + ') 레벨을 <b>' + levelLabel(cur) + ' → ' + levelLabel(nextLevel) + '</b> (' + escapeHtml(levelDesc(nextLevel)) + ')로 바꿀까요?<br>' +
+      (nextLevel === 3 ? 'Lv.3 은 전체 기능 + 관리 탭(사용자 관리·휴지통 복구)이 열립니다.' : (nextLevel === 2 ? 'Lv.2 는 조회·엑셀(CSV)만 가능한 사무실 읽기 전용 권한입니다.' : 'Lv.1 은 현장 작업(동파 점검·창고 입출고·OCR·삭제) 권한입니다.')),
+      '레벨 변경', nextLevel < cur, function () {
+        apiCall('admin_user_update', { codeLabel: u.codeLabel, updateLevel: nextLevel }).then(function (res) {
+          state.users = Array.isArray(res.users) ? res.users : state.users;
+          if (res.user && state.user && state.user.codeLabel === res.user.codeLabel) {
+            state.user.level = res.user.level;
+            state.user.role = res.user.role;
+            renderUserHeader();
+            applyRoleUI();
+          }
+          renderUsers();
+          showToast((u.name || u.displayName) + ' 레벨을 ' + levelLabel(nextLevel) + '(으)로 바꿨습니다.');
+        }).catch(function (err) { renderUsers(); handleApiError(err); });
+      });
   }
   function askEditCode(u) {
     openInputModal('코드 변경', '새 코드 (숫자 4~20자리) — 현재 ' + u.codeLabel, '', '예: 1220', 'numeric', function (val) {
@@ -3519,14 +3739,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
   function askToggleActive(u) {
     var next = !u.active;
-    openConfirm(next ? '코드 활성화' : '코드 비활성화(차단)',
-      '<b>' + escapeHtml(u.displayName) + '</b> (' + escapeHtml(u.codeLabel) + ') 코드를 ' + (next ? '다시 사용할 수 있게 활성화' : '비활성화(차단)') + '할까요?' +
-      (next ? '' : '<br>끄면 그 직원 폰은 다음 실행·요청부터 <b>즉시 앱 사용이 차단</b>되고, 저장된 로그인도 잠금 화면으로 돌아갑니다.'),
+    openConfirm(next ? '계정 활성화' : '계정 비활성화(차단)',
+      '<b>' + escapeHtml(u.displayName) + '</b> (' + escapeHtml(u.empNo || u.codeLabel) + ') 계정을 ' + (next ? '다시 사용할 수 있게 활성화' : '비활성화(차단)') + '할까요?' +
+      (next ? '' : '<br>끄면 그 직원 폰·PC는 다음 실행·요청부터 <b>즉시 앱 사용이 차단</b>되고, 저장된 로그인도 잠금 화면으로 돌아갑니다.'),
       next ? '활성화' : '비활성화', !next, function () {
         apiCall('admin_user_update', { codeLabel: u.codeLabel, active: next }).then(function (res) {
           state.users = Array.isArray(res.users) ? res.users : state.users;
           renderUsers();
-          showToast(u.displayName + ' (' + u.codeLabel + ') 코드를 ' + (next ? '활성화' : '비활성화(차단)') + '했습니다.');
+          showToast(u.displayName + ' (' + (u.empNo || u.codeLabel) + ') 계정을 ' + (next ? '활성화' : '비활성화(차단)') + '했습니다.');
         }).catch(function (err) {
           renderUsers();
           handleApiError(err);
@@ -3617,7 +3837,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       st.className = 'cfg-status ok';
       st.textContent = '연결 성공! (서버 시각 ' + res.serverTime + ')';
       showToast('서버 주소를 저장했습니다.');
-      renderServerSummary();
       renderConnectionPill();
       setTimeout(function () { closeSettingsModal(); }, 700);
     }).catch(function (err) {
@@ -3630,17 +3849,20 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // 14. 이벤트 연결
   // ==========================================================================
   function bindEvents() {
-    // 로그인 키패드
-    var keyBtns = document.querySelectorAll('#keypad [data-key]');
-    for (var i = 0; i < keyBtns.length; i++) {
-      (function (b) {
-        b.onclick = function () { pressKey(b.getAttribute('data-key')); };
-      })(keyBtns[i]);
-    }
-    $('keyBack').onclick = pressBack;
-    $('keyLogin').onclick = doLogin;
-    $('loginName').onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); doLogin(); } };
-    $('loginName').oninput = function () { this.classList.remove('need'); };
+    // 로그인 · 회원가입 화면
+    $('btnLogin').onclick = doLogin;
+    $('btnSignupLink').onclick = function () { switchAuthView('signup'); };
+    $('btnBackLogin').onclick = function () { switchAuthView('login'); };
+    $('btnSignup').onclick = doSignup;
+    $('loginEmpNo').onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); doLogin(); } };
+    $('loginPassword').onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); doLogin(); } };
+    $('signPassword').onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); doSignup(); } };
+    $('signName').onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); doSignup(); } };
+    $('loginEmpNo').oninput = function () { this.classList.remove('need'); };
+    $('loginPassword').oninput = function () { this.classList.remove('need'); };
+    $('signEmpNo').oninput = function () { this.classList.remove('need'); };
+    $('signPassword').oninput = function () { this.classList.remove('need'); };
+    $('autoLoginChk').onchange = function () { lsSet(LS_AUTO, this.checked ? '1' : '0'); };
     $('btnLoginSettings').onclick = openSettingsModal;
     $('btnRetryAuto').onclick = function () { setHidden($('btnRetryAuto'), true); tryAutoLogin(); };
 
@@ -3683,12 +3905,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     $('tileFreeze').onclick = function () { switchTab('freeze'); };
     $('tileWh').onclick = function () { switchTab('wh'); };
     $('tileAdmin').onclick = function () { switchTab('admin'); };
-    if ($('tileExport')) $('tileExport').onclick = function () { var card = $('homeExportCard'); if (card) try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { card.scrollIntoView(); } };
-    if ($('heroOcrBtn')) $('heroOcrBtn').onclick = function () {
-      if (!canWrite()) return;
-      $('whOcrFile').value = '';
-      $('whOcrFile').click();
-    };
     var goHomeBtns = document.querySelectorAll('[data-gohome]');
     for (var gh = 0; gh < goHomeBtns.length; gh++) {
       goHomeBtns[gh].onclick = function () { switchTab('home'); };
@@ -3913,13 +4129,26 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // ==========================================================================
   // 15. 시작
   // ==========================================================================
+  // 자동확대 금지 — 핀치줌/두 손가락 확대를 막는다 (iOS Safari · PWA). CSS touch-action: manipulation + viewport maximum-scale=1 과 함께 이중 방어.
+  function preventZoomGestures() {
+    var stop = function (ev) { ev.preventDefault(); };
+    try {
+      document.addEventListener('gesturestart', stop, { passive: false });
+      document.addEventListener('gesturechange', stop, { passive: false });
+      document.addEventListener('gestureend', stop, { passive: false });
+      document.addEventListener('touchmove', function (ev) {
+        if (ev.touches && ev.touches.length > 1) ev.preventDefault();
+      }, { passive: false });
+      document.addEventListener('dblclick', stop, { passive: false });
+    } catch (e) {}
+  }
   function boot() {
     draft = loadDraft();
     $('checkDate').value = draft.date || kstTodayStr();
     $('checkTime').value = draft.time || kstNowTimeStr();
     $('tempInput').value = draft.temp || '';
-    renderCodeDisplay();
     bindEvents();
+    preventZoomGestures();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
