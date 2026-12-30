@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v22';
+      var CURRENT_VER = 'ilk-facility-pwa-v23';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -1437,9 +1437,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       </button>
     </div>
 
-    <!-- 조회 · 엑셀 다운로드 (그대로 유지) -->
+    <!-- 엑셀 공유 · 저장 -->
     <section class="card hidden" id="homeExportCard">
-      <div class="sec-title">📊 조회 · 엑셀 다운로드</div>
+      <div class="sec-title">📊 엑셀 공유 · 저장</div>
       <div class="export-grid">
         <button type="button" class="btn-export" data-export="freeze_logs">동파 점검 기록</button>
         <button type="button" class="btn-export" data-export="wh_items">창고 재고</button>
@@ -1538,7 +1538,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         </div>
         <div class="row-actions">
           <button type="button" class="btn-query" id="btnRefreshLogs">조회</button>
-          <button type="button" class="btn-export export-only hidden" data-export="freeze_logs">⬇ 엑셀 다운로드</button>
+          <button type="button" class="btn-export export-only hidden" data-export="freeze_logs">공유 · 저장</button>
         </div>
       </section>
       <div id="historyList" class="col-list"></div>
@@ -1573,7 +1573,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         <div class="sum-box"><div class="sum-label">부족(≤안전)</div><div class="sum-val c-bad" id="whSumLow">0</div></div>
       </section>
       <div id="whStockList" class="col-list"></div>
-      <div style="text-align:right;"><button type="button" class="btn-export export-only hidden" data-export="wh_items">⬇ 엑셀 다운로드</button></div>
+      <div style="text-align:right;"><button type="button" class="btn-export export-only hidden" data-export="wh_items">공유 · 저장</button></div>
     </div>
 
     <div id="wsub-monthly" class="col-list hidden">
@@ -1584,7 +1584,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         </div>
         <div class="row-actions">
           <button type="button" class="btn-query" id="btnWhRefreshMonthly">조회</button>
-          <button type="button" class="btn-export export-only hidden" data-export="wh_monthly">⬇ 엑셀 다운로드</button>
+          <button type="button" class="btn-export export-only hidden" data-export="wh_monthly">공유 · 저장</button>
         </div>
       </section>
       <section class="wh-summary">
@@ -1603,7 +1603,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         </div>
         <div class="row-actions">
           <button type="button" class="btn-query" id="btnWhRefreshLogs">조회</button>
-          <button type="button" class="btn-export export-only hidden" data-export="wh_logs">⬇ 엑셀 다운로드</button>
+          <button type="button" class="btn-export export-only hidden" data-export="wh_logs">공유 · 저장</button>
         </div>
       </section>
       <div id="whLogList" class="col-list"></div>
@@ -3111,8 +3111,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // 9. 엑셀(CSV) 다운로드 (allrounder + admin)
   // ==========================================================================
   function exportCsv(kind) {
-    if (!canExport()) { showToast('이 계정은 엑셀 다운로드를 사용할 수 없습니다.'); return; }
-    showToast('CSV 준비 중...', 1200);
+    if (!canExport()) { showToast('이 계정은 엑셀 공유·저장을 사용할 수 없습니다.'); return; }
+    showToast('엑셀(CSV) 준비 중...', 1200);
     apiCall('export_csv', { kind: kind }).then(function (res) {
       downloadCsvText(res.fileName, res.csv);
     }).catch(handleApiError);
@@ -3124,7 +3124,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         var csvFile = new File([blob], fileName, { type: 'text/csv' });
         if (navigator.canShare({ files: [csvFile] })) {
           navigator.share({ files: [csvFile], title: fileName }).then(function () {
-            showToast('CSV 공유 창을 열었습니다.');
+            showToast('공유 · 저장 창을 열었습니다.');
           }).catch(function (err) {
             if (err && err.name === 'AbortError') return;
             triggerBlobDownload(blob, fileName);
@@ -3144,7 +3144,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    showToast('CSV 파일을 내려받았습니다.');
+    showToast('엑셀(CSV) 파일을 저장했습니다.');
   }
 
   // ==========================================================================
