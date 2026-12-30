@@ -1146,6 +1146,40 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       color: #2563eb !important;
     }
   }
+
+  /* v18: 회원 관리 Lv 필터 + 1줄 아코디언 카드 */
+  .user-lv-filter {
+    display: flex; gap: 6px; margin: 10px 0 12px; flex-wrap: wrap;
+  }
+  .user-lv-filter button {
+    border: 1px solid #e2e8f0; background: #ffffff; color: #475569;
+    border-radius: 999px; padding: 6px 13px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer;
+  }
+  .user-lv-filter button.on {
+    background: #2563eb; border-color: #2563eb; color: #ffffff;
+  }
+  .user-card.compact {
+    padding: 0 !important; overflow: hidden;
+  }
+  .user-row-btn {
+    width: 100%; display: flex; align-items: center; gap: 12px;
+    padding: 13px 14px; border: 0; background: transparent;
+    text-align: left; cursor: pointer; color: inherit;
+  }
+  .user-row-btn:active { background: #f8fafc; }
+  .user-row-name {
+    flex: 1; min-width: 0; font-size: 14.5px; font-weight: 800; color: #0f172a;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .user-row-name .user-sub { font-size: 12.5px; font-weight: 600; color: #64748b; }
+  .user-row-chev { font-size: 13px; color: #94a3b8; font-weight: 900; transition: transform .15s ease; }
+  .user-card.compact.open .user-row-chev { transform: rotate(180deg); color: #2563eb; }
+  .user-detail {
+    display: none; padding: 12px 14px 14px;
+    border-top: 1px solid #f1f5f9; background: #fafcff;
+  }
+  .user-card.compact.open .user-detail { display: block; }
 </style>
 </head>
 <body>
@@ -3782,51 +3816,100 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   function renderUsers() {
     var box = $('userList');
     box.innerHTML = '';
+    if (typeof state.userLvFilter !== 'number') state.userLvFilter = 0;
+    if (!state.openUsers) state.openUsers = {};
+
     var actCount = 0, memberCount = 0;
+    var counts = { 0: 0, 1: 0, 2: 0, 3: 0 };
     for (var a = 0; a < state.users.length; a++) {
       if (state.users[a].activated) actCount++;
       if (state.users[a].isMember) memberCount++;
+      counts[0]++;
+      var alv = userLevel(state.users[a]);
+      if (alv >= 1 && alv <= 3) counts[alv]++;
     }
     var sum = $('userSummary');
     if (sum) {
-      sum.textContent = '가입 회원 ' + memberCount + '명 · 전체 ' + state.users.length + '개 계정 · 사원번호+비밀번호로 로그인합니다. 레벨 변경은 즉시 적용되고, 사용 중지(토글 끔)는 그 계정을 즉시 차단합니다.';
+      sum.textContent = '가입 회원 ' + memberCount + '명 · 전체 ' + state.users.length + '개 계정 · 이름 줄을 누르면 설정이 열립니다.';
     }
+
+    // 상단 Lv 필터 탭
+    var fBar = document.createElement('div');
+    fBar.className = 'user-lv-filter';
+    var fOpts = [
+      { k: 0, t: '전체 (' + counts[0] + ')' },
+      { k: 1, t: 'Lv.1 (' + counts[1] + ')' },
+      { k: 2, t: 'Lv.2 (' + counts[2] + ')' },
+      { k: 3, t: 'Lv.3 (' + counts[3] + ')' }
+    ];
+    for (var fi = 0; fi < fOpts.length; fi++) {
+      (function (opt) {
+        var fb = document.createElement('button');
+        fb.type = 'button';
+        fb.className = (state.userLvFilter === opt.k) ? 'on' : '';
+        fb.textContent = opt.t;
+        fb.onclick = function () { state.userLvFilter = opt.k; renderUsers(); };
+        fBar.appendChild(fb);
+      })(fOpts[fi]);
+    }
+    box.appendChild(fBar);
+
+    var shown = 0;
     for (var i = 0; i < state.users.length; i++) {
       (function (u) {
         var lv = userLevel(u);
+        if (state.userLvFilter && lv !== state.userLvFilter) return;
+        shown++;
+        var uKey = u.codeLabel || u.empNo || String(i);
+        var isOpen = !!state.openUsers[uKey];
+
         var card = document.createElement('div');
-        card.className = 'user-card' + (u.active ? '' : ' inactive');
+        card.className = 'user-card compact' + (u.active ? '' : ' inactive') + (isOpen ? ' open' : '');
+
+        var statusChip = u.active
+          ? '<span class="chip chip-ok">사용</span>'
+          : '<span class="chip chip-bad">사용 중지</span>';
+
+        // 1줄 요약 헤더 (누르면 상세 설정 열림/닫힘)
+        var rowBtn = document.createElement('button');
+        rowBtn.type = 'button';
+        rowBtn.className = 'user-row-btn';
+        rowBtn.innerHTML =
+          levelChipHtml(u) +
+          '<span class="user-row-name">' + escapeHtml(u.name || u.displayName) +
+            (u.positionTitle ? ' <span class="user-sub">' + escapeHtml(u.positionTitle) + '</span>' : '') +
+          '</span>' +
+          statusChip +
+          '<span class="user-row-chev">▾</span>';
+        rowBtn.onclick = function () {
+          state.openUsers[uKey] = !state.openUsers[uKey];
+          card.classList.toggle('open', !!state.openUsers[uKey]);
+        };
+        card.appendChild(rowBtn);
+
+        // 펼쳤을 때 나오는 기존 상세 설정 영역
+        var detail = document.createElement('div');
+        detail.className = 'user-detail';
+
         var actBadge = u.isMember
           ? ('<span class="badge badge-act">회원가입 완료' + (u.activatedAt ? (' · ' + escapeHtml(u.activatedAt)) : '') + '</span>')
           : (u.activated
               ? ('<span class="badge badge-act">활성화 완료' + (u.activatedAt ? (' · ' + escapeHtml(u.activatedAt)) : '') + '</span>')
               : '<span class="badge badge-na">미등록 (기존 코드)</span>');
-        var statusChip = u.active
-          ? '<span class="chip chip-ok">사용</span>'
-          : '<span class="chip chip-bad">사용 중지</span>';
         var empText = u.empNo || u.codeLabel;
         var roleTxt = (u.role === 'admin' && lv === 3) ? 'Lv.3 · 읽기 전용 (리포트 봇)' : levelDesc(lv);
-        card.innerHTML =
-          '<div class="user-head">' +
-            levelChipHtml(u) +
-            '<div class="user-main">' +
-              '<div class="user-name">' + escapeHtml(u.name || u.displayName) +
-                (u.positionTitle ? ' <span class="user-sub">' + escapeHtml(u.positionTitle) + '</span>' : '') +
-              '</div>' +
-              '<div class="user-meta">사원번호 ' + escapeHtml(empText) +
-                (u.isMember ? '' : (' · 코드 ' + escapeHtml(u.codeLabel))) +
-                ' · ' + escapeHtml(roleTxt) +
-                (u.lastLoginAt ? (' · 최근 로그인 ' + escapeHtml(u.lastLoginAt)) : ' · 로그인 기록 없음') +
-              '</div>' +
-            '</div>' +
-            statusChip +
+
+        detail.innerHTML =
+          '<div class="user-meta" style="margin-bottom:8px;">사원번호 ' + escapeHtml(empText) +
+            (u.isMember ? '' : (' · 코드 ' + escapeHtml(u.codeLabel))) +
+            ' · ' + escapeHtml(roleTxt) +
+            (u.lastLoginAt ? (' · 최근 로그인 ' + escapeHtml(u.lastLoginAt)) : ' · 로그인 기록 없음') +
           '</div>' +
           '<div class="user-tags">' + actBadge +
             (u.isMember ? ' <span class="badge badge-na">비밀번호 로그인</span>' : (u.empNo ? ' <span class="badge badge-na">사원번호 등록됨</span>' : ' <span class="badge badge-na">코드 로그인</span>')) +
             (u.active ? '' : ' <span class="c-bad">이 계정은 지금 앱을 쓸 수 없습니다</span>') +
           '</div>';
 
-        // 레벨 선택 (Lv.1 / Lv.2 / Lv.3) — Lv.3 전용 관리 기능
         var lvRow = document.createElement('div');
         lvRow.className = 'level-pick';
         var lvNames = [1, 2, 3];
@@ -3841,7 +3924,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
             lvRow.appendChild(lb);
           })(lvNames[li]);
         }
-        card.appendChild(lvRow);
+        detail.appendChild(lvRow);
 
         var acts = document.createElement('div');
         acts.className = 'user-act-row';
@@ -3912,9 +3995,20 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         swTxt.textContent = u.active ? '사용' : '차단';
         sw.appendChild(cb); sw.appendChild(track); sw.appendChild(swTxt);
         acts.appendChild(btnWrap); acts.appendChild(sw);
-        card.appendChild(acts);
+        detail.appendChild(acts);
+        card.appendChild(detail);
         box.appendChild(card);
       })(state.users[i]);
+    }
+    if (!shown) {
+      var emp = document.createElement('div');
+      emp.className = 'empty-msg';
+      emp.style.padding = '22px 10px';
+      emp.style.textAlign = 'center';
+      emp.style.color = '#64748b';
+      emp.style.fontSize = '13px';
+      emp.textContent = '해당 레벨의 회원이 없습니다.';
+      box.appendChild(emp);
     }
   }
   function askEditName(u) {
