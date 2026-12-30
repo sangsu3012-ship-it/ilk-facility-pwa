@@ -808,7 +808,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         <span class="hero-code" id="homeUserLine">-</span>
       </div>
       <h1 id="homeGreeting">안녕하세요</h1>
-      <p id="homeDesc"></p>
     </section>
 
     <div class="home-tri-grid">
@@ -1851,11 +1850,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var u = state.user;
     if (!u) return;
     $('homeGreeting').textContent = state.greeting || (u.displayName + '님, 안녕하세요');
-    $('homeDesc').textContent = u.role === 'allrounder'
-      ? '현장 작업 + 조회·엑셀 + 삭제 복구·코드 관리까지 전부 가능한 계정입니다.'
-      : (u.role === 'admin'
-        ? '확인 전용(읽기) 계정입니다. 동파·창고·월별구매·이력 조회와 엑셀(CSV) 다운로드만 가능합니다.'
-        : '동파 점검·창고 입출고·사진 OCR·품목 관리를 바로 이용하실 수 있습니다.');
     $('homeUserLine').textContent = u.role === 'worker' ? u.displayName : (u.codeLabel + ' · ' + u.displayName);
 
     $('tileFreezeTitle').textContent = '동파';
