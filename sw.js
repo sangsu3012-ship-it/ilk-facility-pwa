@@ -1,12 +1,12 @@
 /**
  * ILK 설비·공무 관리 PWA Service Worker (v7 — Supabase + Cloud Vision API)
  *
- *  - CACHE_NAME = 'ilk-facility-pwa-v7'  (새 버전을 올리면 이 이름을 바꾸면 이전 캐시가 자동 삭제됨)
+ *  - CACHE_NAME = 'ilk-facility-pwa-v8'  (새 버전을 올리면 이 이름을 바꾸면 이전 캐시가 자동 삭제됨)
  *  - navigate 요청은 네트워크 우선. 단, res.ok 일 때만 index.html 캐시를 갱신한다.
  *    (오프라인/오류 응답 404·500 을 캐시에 덮어쓰지 않음)
  *  - Supabase API(…supabase.co / functions/v1) 요청은 캐시하지 않는다(항상 최신 데이터).
  */
-var CACHE_NAME = 'ilk-facility-pwa-v7';
+var CACHE_NAME = 'ilk-facility-pwa-v8';
 var SHELL_ASSETS = [
   './',
   './index.html',
@@ -45,7 +45,7 @@ self.addEventListener('fetch', function (event) {
   var url = req.url || '';
 
   // Supabase Edge Function / Storage(서명 URL) 요청은 캐시하지 않는다.
-  if (url.indexOf('supabase.co') !== -1 || url.indexOf('/functions/v1/') !== -1) {
+  if (url.indexOf('supabase.co') !== -1 || url.indexOf('/functions/v1/') !== -1 || url.indexOf('open-meteo.com') !== -1) {
     return;
   }
 
