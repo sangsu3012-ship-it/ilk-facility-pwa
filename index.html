@@ -800,6 +800,60 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   @media (max-width: 520px) {
     .spend-bars, .spend-labels { min-width: 390px; }
   }
+
+  /* iOS Safari / standalone PWA input vertical-alignment & date/time fix */
+  .input,
+  input[type="text"],
+  input[type="number"],
+  input[type="password"],
+  input[type="date"],
+  input[type="time"],
+  select.input {
+    height: 46px !important;
+    min-height: 46px !important;
+    padding: 0 12px !important;
+    line-height: 46px !important;
+    box-sizing: border-box !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+  }
+  input[type="date"],
+  input[type="time"] {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    line-height: normal !important;
+    padding: 0 12px !important;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: left !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    line-height: 44px !important;
+    min-height: 44px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  input[type="date"]::-webkit-datetime-edit,
+  input[type="time"]::-webkit-datetime-edit {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  textarea.input {
+    height: auto !important;
+    min-height: 76px !important;
+    padding: 10px 12px !important;
+    line-height: 1.45 !important;
+  }
+  .brand-sub {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
 </style>
 </head>
 <body>
