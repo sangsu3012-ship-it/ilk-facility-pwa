@@ -12,6 +12,36 @@
 <link rel="icon" type="image/png" href="./icon-192.png">
 <title>ILK 설비·공무 관리 v14</title>
 <script>
+  // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
+  (function () {
+    try {
+      var CURRENT_VER = 'ilk-facility-pwa-v21';
+      if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
+        // 구버전 캐시(v1~v20) 전부 삭제
+        if (window.caches && caches.keys) {
+          caches.keys().then(function (keys) {
+            keys.forEach(function (k) {
+              if (k !== CURRENT_VER) caches.delete(k);
+            });
+          }).catch(function () {});
+        }
+        // 서비스 워커 즉시 최신화 체크
+        if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+          navigator.serviceWorker.getRegistrations().then(function (regs) {
+            regs.forEach(function (r) { try { r.update(); } catch (e) {} });
+          }).catch(function () {});
+        }
+        // 구버전 임시/폐기된 localStorage 키만 정리 (현재 로그인·서버주소는 유지)
+        var oldKeys = ['ilk_freeze_gas_url', 'ilk_gas_url', 'ilk_wh_cache', 'ilk_logs_cache', 'ilk_freeze_cache', 'ilk_pending_queue', 'ilk_user_code', 'ilk_access_code'];
+        for (var i = 0; i < oldKeys.length; i++) {
+          try { localStorage.removeItem(oldKeys[i]); } catch (e) {}
+        }
+        localStorage.setItem('ilk_cache_ver', CURRENT_VER);
+      }
+    } catch (e) {}
+  })();
+</script>
+<script>
 /* ============================================================================
  * (주)아이엘케이(ILK) 설비·공무 관리 PWA v7 — 선택: 서버 주소를 여기에 바로 박아 넣기
  *   예) window.ILK_CONFIG = { supabaseUrl: 'https://abcdefghijklmnop.supabase.co' };

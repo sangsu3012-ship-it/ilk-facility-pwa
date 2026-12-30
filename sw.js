@@ -1,12 +1,12 @@
 /**
- * ILK 설비·공무 관리 PWA Service Worker (v14 — Supabase + Cloud Vision API)
+ * ILK 설비·공무 관리 PWA Service Worker (v21 — 최종 버전 자동 캐시 정리)
  *
- *  - CACHE_NAME = 'ilk-facility-pwa-v20'  (새 버전을 올리면 이 이름을 바꾸면 이전 캐시가 자동 삭제됨)
- *  - navigate 요청은 네트워크 우선. 단, res.ok 일 때만 index.html 캐시를 갱신한다.
- *    (오프라인/오류 응답 404·500 을 캐시에 덮어쓰지 않음)
- *  - Supabase API(…supabase.co / functions/v1) 요청은 캐시하지 않는다(항상 최신 데이터).
+ *  - CACHE_NAME = 'ilk-facility-pwa-v21'
+ *  - install 시 HTTP 캐시 무시(cache: 'reload')로 최신 파일만 저장
+ *  - activate 시 v21 이외의 모든 구버전 캐시(v1~v20) 자동 삭제
+ *  - navigate 및 index.html / manifest.json 은 항상 네트워크 우선
  */
-var CACHE_NAME = 'ilk-facility-pwa-v20';
+var CACHE_NAME = 'ilk-facility-pwa-v21';
 var SHELL_ASSETS = [
   './',
   './index.html',
@@ -19,7 +19,13 @@ var SHELL_ASSETS = [
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      return cache.addAll(SHELL_ASSETS);
+      return Promise.all(
+        SHELL_ASSETS.map(function (asset) {
+          return fetch(new Request(asset, { cache: 'reload' })).then(function (res) {
+            if (res && res.ok) return cache.put(asset, res);
+          }).catch(function () {});
+        })
+      );
     }).then(function () {
       return self.skipWaiting();
     })
@@ -44,23 +50,24 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = req.url || '';
 
-  // Supabase Edge Function / Storage(서명 URL) 요청은 캐시하지 않는다.
+  // Supabase API / Storage / 날씨 API는 절대 캐시하지 않음
   if (url.indexOf('supabase.co') !== -1 || url.indexOf('/functions/v1/') !== -1 || url.indexOf('open-meteo.com') !== -1) {
     return;
   }
 
-  if (req.mode === 'navigate') {
+  // HTML / manifest / navigate 요청은 항상 네트워크 우선 (캐시 찌꺼기 방지)
+  if (req.mode === 'navigate' || url.indexOf('index.html') !== -1 || url.indexOf('manifest.json') !== -1) {
     event.respondWith(
-      fetch(req).then(function (res) {
+      fetch(new Request(req.url, { cache: 'no-cache' })).then(function (res) {
         if (res && res.ok) {
           var copy = res.clone();
           caches.open(CACHE_NAME).then(function (cache) {
-            cache.put('./index.html', copy);
+            cache.put(req.mode === 'navigate' ? './index.html' : req, copy);
           });
         }
         return res;
       }).catch(function () {
-        return caches.match('./index.html');
+        return caches.match(req.mode === 'navigate' ? './index.html' : req);
       })
     );
     return;
