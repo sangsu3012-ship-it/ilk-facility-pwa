@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v30';
+      var CURRENT_VER = 'ilk-facility-pwa-v31';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -1375,18 +1375,18 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
   }
 
-  /* v30: 상단 통계 3칸 칼각 슬림 (창고 > 재고 탭 전용 — 월별 탭 통계는 그대로) */
-  #wsub-stock .wh-summary { gap: 5px; }
-  #wsub-stock .sum-box { height: 32px; padding: 0 8px; border-radius: 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: none; text-align: left; }
-  #wsub-stock .sum-label { font-size: 10.5px; line-height: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
-  #wsub-stock .sum-val { font-size: 14px; font-weight: 900; line-height: 1; margin-top: 0; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: center; }
+  /* v31: 상단 통계 3칸 칼각 슬림 (창고 > 재고 · 월별 공통 — 32px · 10px 라벨 · 12.5px 숫자) */
+  .wh-summary { gap: 5px; }
+  .wh-summary .sum-box { height: 32px; padding: 0 8px; border-radius: 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: none; text-align: left; }
+  .wh-summary .sum-label { font-size: 10px; line-height: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  .wh-summary .sum-val { font-size: 12.5px; font-weight: 900; line-height: 1; margin-top: 0; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: center; }
 
   /* v30: 창고 재고 한 줄 목록 (34px 촘촘) — [체크박스] [브랜드] [품명] [재고 N개] */
   .wh-list-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-sm); }
   .wh-table-head, .wh-row { display: grid; grid-template-columns: 34px 66px minmax(0, 1fr) 54px; align-items: center; gap: 6px; padding: 0 10px; }
   .wh-table-head { min-height: 32px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 800; color: var(--muted); }
   .wh-table-head .wh-col-qty { text-align: right; }
-  .wh-row { min-height: 34px; padding-top: 4px; padding-bottom: 4px; border-bottom: 1px solid #f1f5f9; transition: background .12s; }
+  .wh-row { min-height: 34px; padding: 3px 10px; border-bottom: 1px solid #f1f5f9; transition: background .12s; }
   .wh-row:last-child { border-bottom: 0; }
   .wh-row.wh-clickable { cursor: pointer; }
   .wh-row.wh-clickable:hover { background: #f8fafc; }
@@ -1395,10 +1395,110 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   .wh-row.low { box-shadow: inset 3px 0 0 var(--danger); }
   .wh-chk-wrap { display: flex; align-items: center; justify-content: center; width: 30px; height: 28px; margin: -2px 0 -2px -2px; cursor: pointer; }
   .wh-chk-wrap input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
-  .wh-col-brand { font-size: 11.5px; font-weight: 800; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .wh-col-part { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.3; word-break: break-word; overflow-wrap: anywhere; }
-  .wh-col-qty { font-size: 14px; font-weight: 900; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wh-col-brand { font-size: 10.5px; font-weight: 800; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wh-col-part { font-size: 12px; font-weight: 700; color: var(--text); line-height: 1.25; word-break: break-word; overflow-wrap: anywhere; }
+  .wh-col-qty { font-size: 12px; font-weight: 900; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .wh-col-qty.low { color: var(--danger); }
+
+  /* =========================================================================
+     v31: 슬림 · 칼각 통일 (상단 헤더 · 창고 제목/서브탭 · 재고 바 · 월별/이력)
+     ========================================================================= */
+  /* ① 상단 헤더: [ILK] ILK 관리 + 이름/직책 (잘림 0 · 40px 슬림) */
+  .topbar { padding: calc(6px + env(safe-area-inset-top)) 12px 6px; box-shadow: none; }
+  .topbar-inner { gap: 6px; }
+  .brand { gap: 7px; }
+  .brand-emblem {
+    width: 28px; height: 28px; border-radius: 7px; flex: 0 0 28px;
+    background: #1d4ed8; color: #fff; font-size: 11px; font-weight: 900;
+    letter-spacing: -.04em; box-shadow: 0 2px 6px rgba(29, 78, 216, .2);
+  }
+  .brand-text { line-height: 1.1; padding: 0 1px; }
+  .brand-title { font-size: 12.5px; font-weight: 900; line-height: 1.1; letter-spacing: -.01em; overflow: visible; text-overflow: clip; }
+  .brand-sub { font-size: 9.5px; font-weight: 600; line-height: 1.1; margin-top: 1px; max-width: 56vw; }
+  .top-right { gap: 5px; }
+  .role-badge { height: 26px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; gap: 4px; display: inline-flex; align-items: center; white-space: nowrap; }
+  .role-badge.master-switch { padding: 0 5px 0 8px !important; }
+  .role-badge .conn-dot { width: 6px; height: 6px; }
+  .lv-preview-select { height: 24px; padding: 0 14px 0 0; font-size: 11px !important; line-height: 1; font-weight: 800; }
+  .icon-btn { min-width: 0; height: 26px; padding: 0 8px; border-radius: 7px; font-size: 11px; font-weight: 700; }
+  body.app-mode .topbar { padding-top: calc(6px + env(safe-area-inset-top)) !important; padding-bottom: 6px !important; padding-right: 12px !important; }
+  @media (max-width: 899px) {
+    body.app-mode .topbar { padding: calc(6px + env(safe-area-inset-top)) 12px 6px !important; }
+  }
+  @media (max-width: 420px) {
+    .role-badge { max-width: none; overflow: visible; text-overflow: clip; padding: 0 8px; }
+  }
+
+  /* ② 창고 관리 제목 줄 · 서브탭 (슬림 32px 바) */
+  #tab-wh { gap: 6px; padding-top: 8px; }
+  #tab-wh .page-head { padding: 0 2px; min-height: 28px; }
+  #tab-wh .page-title { font-size: 14px; font-weight: 900; line-height: 1; letter-spacing: -.01em; }
+  #tab-wh .page-home-btn { min-width: 0; height: 26px; padding: 0 10px; border-radius: 7px; font-size: 11px; font-weight: 800; }
+  #whSubtabs { gap: 3px; padding: 2px; border-radius: 9px; box-shadow: none; }
+  #whSubtabs .subtab-btn { flex: 1; height: 26px; min-height: 26px; border-radius: 6px; font-size: 11.5px; font-weight: 800; padding: 0; }
+  #whSubtabs .subtab-btn.active { box-shadow: none; }
+
+  /* ③ 재고 탭 상단 필터·검색 바 (모바일 2줄: 32px / 34px · gap 4px / PC 1줄 유지) */
+  .sticky-wh-bar { top: calc(41px + env(safe-area-inset-top)); padding: 2px 0 4px; }
+  @media (max-width: 899px) {
+    .sticky-wh-bar { gap: 4px; }
+    .sticky-wh-bar > #whCategorySelect,
+    .sticky-wh-bar > #whVendorSelect { height: 32px; }
+    .sticky-wh-bar > #btnWhOcr,
+    .sticky-wh-bar > #btnWhOpenAdd { height: 32px; min-height: 32px; }
+    .sticky-wh-bar > #whSearch,
+    .sticky-wh-bar > #btnWhStockExport { height: 34px; min-height: 34px; }
+  }
+
+  /* ④ 월별 · 이력 슬림 1줄 헤더 + 28px 버튼 */
+  .slim-head-card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    min-height: 38px; padding: 4px 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    box-shadow: var(--shadow-sm);
+  }
+  .slim-head-title { font-size: 12.5px; font-weight: 900; color: var(--text); white-space: nowrap; letter-spacing: -.01em; }
+  .slim-head-actions { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+  .slim-btn {
+    height: 28px; min-height: 28px; padding: 0 9px; border-radius: 7px; font-size: 11px; font-weight: 800;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; white-space: nowrap;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .slim-btn.pri { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+  .slim-btn.pri:hover { background: #1e40af; }
+  .slim-btn.xls { border-color: #16a34a; background: #f0fdf4; color: #166534; }
+
+  /* ⑤ 월별 · 이력 콤팩트 목록 행 (min-height 32px · 11.5px) */
+  #whMonthlyList.monthly-table,
+  #whLogList.monthly-table { padding: 0; border-radius: 12px; overflow: hidden; gap: 0; box-shadow: var(--shadow-sm); }
+  .m-row {
+    display: grid; grid-template-columns: 58px minmax(0, 1fr) 44px 76px; align-items: center; gap: 6px;
+    min-height: 32px; padding: 3px 10px; border-bottom: 1px solid #f1f5f9; font-size: 11.5px;
+  }
+  .m-row:last-child { border-bottom: 0; }
+  .m-row.head { min-height: 28px; background: var(--surface-2); font-size: 10px; font-weight: 800; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .m-ym { color: var(--muted); font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .m-part { min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .m-part .m-vendor { color: var(--muted); font-weight: 800; font-size: 10.5px; margin-right: 4px; }
+  .m-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+  .l-row {
+    display: grid; grid-template-columns: 48px minmax(0, 1fr) 44px 70px; align-items: center; gap: 6px;
+    min-height: 32px; padding: 3px 10px; border-bottom: 1px solid #f1f5f9; font-size: 11.5px;
+  }
+  .l-row:last-child { border-bottom: 0; }
+  .l-row.head { min-height: 28px; background: var(--surface-2); font-size: 10px; font-weight: 800; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .l-badge { display: inline-flex; align-items: center; justify-content: center; height: 20px; border-radius: 5px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+  .l-badge.in { background: #eff6ff; color: #1d4ed8; }
+  .l-badge.out { background: #fef2f2; color: #dc2626; }
+  .l-badge.reg { background: #f0fdf4; color: #166534; }
+  .l-main { min-width: 0; }
+  .l-part { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+  .l-part .l-vendor { color: var(--muted); font-weight: 800; font-size: 10.5px; margin-right: 4px; }
+  .l-sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+  .l-num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; white-space: nowrap; }
+  .l-time { font-size: 10.5px; color: var(--muted); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #whMonthlyList .empty-box, #whLogList .empty-box {
+    padding: 18px 10px; font-size: 12px; border: 0; border-radius: 0; background: transparent;
+  }
 
   /* v27: 창고 재고 카드 오른쪽은 현재 재고(N개)만 표시 + 카드 전체가 상세 모달 열기 버튼 */
   .wh-qty-box { flex: 0 0 auto; text-align: right; min-width: 0; display: flex; align-items: center; justify-content: flex-end; }
@@ -1483,9 +1583,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
-        <div class="brand-emblem" aria-hidden="true">설</div>
+        <div class="brand-emblem" aria-hidden="true">ILK</div>
         <div class="brand-text">
-          <div class="brand-title" id="headerTitle">ILK 설비·공무 관리</div>
+          <div class="brand-title" id="headerTitle">ILK 관리</div>
           <div class="brand-sub" id="headerSub">-</div>
         </div>
       </div>
@@ -1696,36 +1796,30 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     </div>
 
     <div id="wsub-monthly" class="col-list hidden">
-      <section class="card card-row">
-        <div>
-          <div style="font-size:15px;font-weight:800;">월별 구매 집계</div>
-          <div class="tiny-note" style="margin-top:2px;">입고·신규등록 시 자동 재계산됩니다.</div>
+      <div class="slim-head-card">
+        <div class="slim-head-title">월별 구매 집계</div>
+        <div class="slim-head-actions">
+          <button type="button" class="slim-btn pri" id="btnWhRefreshMonthly">조회</button>
+          <button type="button" class="slim-btn xls export-only hidden" data-export="wh_monthly">엑셀</button>
         </div>
-        <div class="row-actions">
-          <button type="button" class="btn-query" id="btnWhRefreshMonthly">조회</button>
-          <button type="button" class="btn-export export-only hidden" data-export="wh_monthly">엑셀 저장</button>
-        </div>
-      </section>
+      </div>
       <section class="wh-summary">
-        <div class="sum-box"><div class="sum-label">구매 수량</div><div class="sum-val" id="whMSumQty">0</div></div>
-        <div class="sum-box"><div class="sum-label">총 구매금액</div><div class="sum-val" id="whMSumAmt" style="font-size:15px;">0원</div></div>
-        <div class="sum-box"><div class="sum-label">품목 수</div><div class="sum-val" id="whMSumKinds">0</div></div>
+        <div class="sum-box"><div class="sum-label">수량</div><div class="sum-val" id="whMSumQty">0</div></div>
+        <div class="sum-box"><div class="sum-label">금액</div><div class="sum-val" id="whMSumAmt">0</div></div>
+        <div class="sum-box"><div class="sum-label">품목</div><div class="sum-val" id="whMSumKinds">0</div></div>
       </section>
       <div class="card monthly-table" id="whMonthlyList"></div>
     </div>
 
     <div id="wsub-logs" class="col-list hidden">
-      <section class="card card-row">
-        <div>
-          <div style="font-size:15px;font-weight:800;">입출고 기록</div>
-          <div class="tiny-note" style="margin-top:2px;">입고·출고·신규등록·품목삭제·품목복구 이력</div>
+      <div class="slim-head-card">
+        <div class="slim-head-title">입출고 기록</div>
+        <div class="slim-head-actions">
+          <button type="button" class="slim-btn pri" id="btnWhRefreshLogs">조회</button>
+          <button type="button" class="slim-btn xls export-only hidden" data-export="wh_logs">엑셀</button>
         </div>
-        <div class="row-actions">
-          <button type="button" class="btn-query" id="btnWhRefreshLogs">조회</button>
-          <button type="button" class="btn-export export-only hidden" data-export="wh_logs">엑셀 저장</button>
-        </div>
-      </section>
-      <div id="whLogList" class="col-list"></div>
+      </div>
+      <div id="whLogList" class="card monthly-table"></div>
     </div>
   </main>
 
@@ -3836,17 +3930,24 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       };
     }
 
-    // 월별 구매
+    // 월별 구매 (v31: 통계 3칸 수량/금액/품목 통일 · 콤팩트 행)
     var mTotalQty = 0, mTotalAmt = 0;
     for (var mi = 0; mi < state.wh.monthly.length; mi++) {
       mTotalQty += Number(state.wh.monthly[mi].qty || 0);
       mTotalAmt += Number(state.wh.monthly[mi].amount || 0);
     }
-    $('whMSumQty').textContent = mTotalQty + '개';
-    $('whMSumAmt').textContent = fmtWon(mTotalAmt) + '원';
+    var mAmtTxt = '0';
+    if (mTotalAmt > 0) {
+      if (mTotalAmt >= 100000000) mAmtTxt = (mTotalAmt / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
+      else if (mTotalAmt >= 10000) mAmtTxt = (mTotalAmt / 10000).toFixed(1).replace(/\.0$/, '') + '만';
+      else mAmtTxt = fmtWon(mTotalAmt);
+    }
+    $('whMSumQty').textContent = mTotalQty;
+    $('whMSumAmt').textContent = mAmtTxt;
+    $('whMSumAmt').title = fmtWon(mTotalAmt) + '원';
     var kinds = {};
     for (var mk = 0; mk < state.wh.monthly.length; mk++) kinds[state.wh.monthly[mk].partNo] = true;
-    $('whMSumKinds').textContent = Object.keys(kinds).length + '종';
+    $('whMSumKinds').textContent = Object.keys(kinds).length;
     renderHomeSpendChart();
 
     var mEl = $('whMonthlyList');
@@ -3854,47 +3955,57 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (state.wh.monthly.length === 0) {
       mEl.innerHTML = '<div class="empty-box">아직 월별 구매(입고) 내역이 없습니다.</div>';
     } else {
+      var mHead = document.createElement('div');
+      mHead.className = 'm-row head';
+      mHead.innerHTML = '<div>월</div><div>품명</div><div class="m-num">수량</div><div class="m-num">금액</div>';
+      mEl.appendChild(mHead);
       for (var mr = 0; mr < state.wh.monthly.length; mr++) {
         var m = state.wh.monthly[mr];
-        var row = document.createElement('div');
-        row.className = 'month-row';
-        row.innerHTML =
-          '<div style="min-width:0;">' +
-            '<div style="font-size:12px;color:var(--muted);font-weight:800;">' + escapeHtml(m.ym) + ' · ' + escapeHtml(m.vendor) + '</div>' +
-            '<div style="font-size:15px;font-weight:850;margin-top:2px;">' + escapeHtml(m.partNo) + '</div>' +
-          '</div>' +
-          '<div style="text-align:right;flex:0 0 auto;">' +
-            '<div style="font-size:15px;font-weight:850;">+' + m.qty + '개</div>' +
-            '<div style="font-size:12px;color:var(--muted);">' + fmtWon(m.amount) + '원 (' + m.count + '건)</div>' +
-          '</div>';
-        mEl.appendChild(row);
+        var mrow = document.createElement('div');
+        mrow.className = 'm-row';
+        mrow.innerHTML =
+          '<div class="m-ym">' + escapeHtml(m.ym) + '</div>' +
+          '<div class="m-part" title="' + escapeHtml((m.vendor || '') + ' ' + (m.partNo || '')) + '"><span class="m-vendor">' + escapeHtml(m.vendor) + '</span>' + escapeHtml(m.partNo) + '</div>' +
+          '<div class="m-num">+' + m.qty + '개</div>' +
+          '<div class="m-num" title="' + fmtWon(m.amount) + '원 (' + m.count + '건)">' + fmtWon(m.amount) + '</div>';
+        mEl.appendChild(mrow);
       }
     }
 
-    // 입출고 이력
+    // 입출고 이력 (v31: 콤팩트 한 줄 행 — [구분] [품명] [수량] [일시])
     var lEl = $('whLogList');
     lEl.innerHTML = '';
     if (state.wh.logs.length === 0) {
       lEl.innerHTML = '<div class="empty-box">아직 입출고 기록이 없습니다.</div>';
     } else {
+      var lHead = document.createElement('div');
+      lHead.className = 'l-row head';
+      lHead.innerHTML = '<div>구분</div><div>품명</div><div class="m-num">수량</div><div style="text-align:right;">일시</div>';
+      lEl.appendChild(lHead);
       for (var li = 0; li < state.wh.logs.length; li++) {
         var lg = state.wh.logs[li];
-        var isBad = (lg.action === '품목삭제' || lg.action === '출고');
-        var cls = isBad ? 'badge badge-bad' : 'badge badge-ok';
+        var act = String(lg.action || '');
+        var bcls = (act === '출고' || act === '품목삭제') ? 'out' : (act === '입고' ? 'in' : 'reg');
         var sign = lg.delta > 0 ? '+' : '';
-        var card2 = document.createElement('div');
-        card2.className = 'card log-card';
-        card2.innerHTML =
-          '<div class="log-head">' +
-            '<span class="log-date" style="font-size:13.5px;">' + escapeHtml(lg.vendor) + ' ' + escapeHtml(lg.partNo) + '</span>' +
-            '<span class="' + cls + '">' + escapeHtml(lg.action) + ' ' + sign + lg.delta + '</span>' +
+        var dcol = lg.delta < 0 ? ' style="color:var(--danger);"' : (lg.delta > 0 ? ' style="color:#1d4ed8;"' : '');
+        var subBits = [];
+        if (lg.worker) subBits.push(lg.worker);
+        if (lg.amount > 0) subBits.push(fmtWon(lg.amount) + '원');
+        if (lg.purchaseDate) subBits.push('구매일 ' + lg.purchaseDate);
+        if (lg.memo) subBits.push(lg.memo);
+        var mAt = String(lg.at || '').match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
+        var shortAt = mAt ? (mAt[2] + '/' + mAt[3] + ' ' + mAt[4] + ':' + mAt[5]) : String(lg.at || '').slice(0, 16);
+        var lrow = document.createElement('div');
+        lrow.className = 'l-row';
+        lrow.title = act + ' ' + sign + lg.delta + ' · ' + String(lg.at || '') + (subBits.length ? ' · ' + subBits.join(' · ') : '');
+        lrow.innerHTML =
+          '<span class="l-badge ' + bcls + '">' + escapeHtml(act) + '</span>' +
+          '<div class="l-main"><div class="l-part"><span class="l-vendor">' + escapeHtml(lg.vendor) + '</span>' + escapeHtml(lg.partNo) + '</div>' +
+            (subBits.length ? '<div class="l-sub">' + escapeHtml(subBits.join(' · ')) + '</div>' : '') +
           '</div>' +
-          '<div class="log-sub">' + escapeHtml(lg.at) + ' · ' + escapeHtml(lg.worker || '-') +
-            (lg.amount > 0 ? (' · ' + fmtWon(lg.amount) + '원') : '') +
-            (lg.purchaseDate ? (' · 구매일 ' + escapeHtml(lg.purchaseDate)) : '') +
-            (lg.memo ? ('<br>' + escapeHtml(lg.memo)) : '') +
-          '</div>';
-        lEl.appendChild(card2);
+          '<div class="l-num"' + dcol + '>' + sign + lg.delta + '개</div>' +
+          '<div class="l-time">' + escapeHtml(shortAt) + '</div>';
+        lEl.appendChild(lrow);
       }
     }
   }
