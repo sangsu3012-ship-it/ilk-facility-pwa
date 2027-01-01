@@ -6,16 +6,16 @@
 <meta name="theme-color" content="#1D4ED8">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="ILK 설비관리">
+<meta name="apple-mobile-web-app-title" content="ILK 관리">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="icon" type="image/png" href="./icon-192.png">
-<title>ILK 설비·공무 관리 v14</title>
+<title>ILK 관리</title>
 <script>
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v29';
+      var CURRENT_VER = 'ilk-facility-pwa-v30';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -479,7 +479,16 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   .photo-link { color: var(--accent); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 
   /* ---------- Warehouse ---------- */
-  .sticky-wh-bar { position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 10; display: flex; gap: 6px; background: var(--bg); padding: 4px 0 6px; flex-wrap: wrap; }
+  .sticky-wh-bar { position: sticky; top: calc(58px + env(safe-area-inset-top)); z-index: 10; display: flex; gap: 6px; background: var(--bg); padding: 4px 0 6px; flex-wrap: nowrap; align-items: center; }
+  /* v30: PC(≥900px) 상단 바 1줄 — [분류] [제조사] [검색란 넓게] [📷 사진] [＋ 등록] [엑셀 (N)] (조회 버튼 삭제, 자동 검색) */
+  .sticky-wh-bar > #whCategorySelect { flex: 0 0 auto; width: 136px; height: 38px; border-radius: 9px; font-size: 12.5px !important; padding: 0 22px 0 8px; background-position: right 6px center; background-size: 10px 10px; }
+  .sticky-wh-bar > #whVendorSelect { flex: 0 0 auto; width: 112px; height: 38px; border-radius: 9px; font-size: 12.5px !important; padding: 0 22px 0 8px; background-position: right 6px center; background-size: 10px 10px; }
+  .sticky-wh-bar > #whSearch { flex: 1 1 auto; min-width: 0; height: 38px; border-radius: 9px; font-size: 14px; padding: 0 10px; }
+  .sticky-wh-bar > #btnWhOcr { flex: 0 0 auto; height: 38px; min-height: 38px; padding: 0 10px; border-radius: 9px; font-size: 12.5px; }
+  .sticky-wh-bar > #btnWhOpenAdd { flex: 0 0 auto; height: 38px; min-height: 38px; padding: 0 10px; border-radius: 9px; font-size: 12.5px; }
+  .sticky-wh-bar > #btnWhStockExport { flex: 0 0 auto; height: 38px; min-height: 38px; padding: 0 10px; border-radius: 9px; font-size: 12.5px; }
+  #btnWhStockExport.empty { border-color: var(--line) !important; background: var(--surface) !important; color: var(--muted) !important; }
+  #btnWhStockExport:not(.empty) { border-color: #16a34a !important; background: #f0fdf4 !important; color: #166534 !important; }
   .search-inp { flex: 1 1 160px; min-width: 0; height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); font-size: 16px; outline: none; }
   .search-inp:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
   .add-btn { flex: 0 0 auto; min-height: 42px; padding: 0 12px; border-radius: 10px; border: none; background: var(--btn-fill); color: #fff; font-size: 13.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
@@ -1300,18 +1309,18 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
   }
 
-  /* v29: 스마트폰(≤899px) 창고관리 상단 바 정확히 2줄 (엑셀 버튼을 ＋ 등록 바로 오른쪽으로 이동)
-     · Lv.3 기본   : 1줄 [분류] [제조사] [📷 OCR]          / 2줄 [검색란] [조회] [＋ 등록] [엑셀]
-     · Lv.2 읽기   : 1줄 [분류] [제조사]                 / 2줄 [검색란] [조회] [엑셀]  (OCR·＋등록 숨김)
-     · Lv.1 현장   : 1줄 [분류] [제조사] [📷 OCR]          / 2줄 [검색란] [조회] [＋ 등록]  (엑셀 숨김)
-     PC(≥900px) 상단 바는 기존 flex 1줄 배치 그대로 유지한다. */
+  /* v30: 스마트폰(≤899px) 창고관리 상단 바 정확히 2줄 (조회 버튼 삭제 · 자동 검색)
+     · Lv.3 기본   : 1줄 [분류] [제조사] [📷 사진] [＋ 등록]  / 2줄 [검색란] [엑셀 (N)]
+     · Lv.2 읽기   : 1줄 [분류] [제조사]                     / 2줄 [검색란] [엑셀 (N)]  (OCR·＋등록 숨김)
+     · Lv.1 현장   : 1줄 [분류] [제조사] [📷 사진]            / 2줄 [검색란] [＋ 등록]  (엑셀 숨김)
+     PC(≥900px) 상단 바는 1줄 flex 배치. */
   @media (max-width: 899px) {
     .sticky-wh-bar {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) auto auto auto;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, .9fr) auto auto;
       grid-template-areas:
-        "whcat whven whven whocr"
-        "whsearch whgo whadd whexcel";
+        "whcat whven whocr whadd"
+        "whsearch whsearch whsearch whexcel";
       gap: 5px;
       align-items: stretch;
       flex-wrap: nowrap;
@@ -1322,20 +1331,19 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     .sticky-wh-bar > #btnWhOpenAdd { grid-area: whadd; }
     .sticky-wh-bar > #btnWhStockExport { grid-area: whexcel; }
     .sticky-wh-bar > #whSearch { grid-area: whsearch; }
-    .sticky-wh-bar > #btnWhSearchGo { grid-area: whgo; }
-    /* Lv.2 (읽기 전용): OCR·＋등록 숨김 → 1줄 분류·제조사, 2줄 검색란·조회·엑셀 */
+    /* Lv.2 (읽기 전용): OCR·＋등록 숨김 → 1줄 분류·제조사, 2줄 검색란·엑셀 */
     .sticky-wh-bar:has(> #btnWhOpenAdd.hidden) {
       grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) auto auto;
       grid-template-areas:
         "whcat whven whven whven"
-        "whsearch whsearch whgo whexcel";
+        "whsearch whsearch whsearch whexcel";
     }
-    /* Lv.1 (현장): 엑셀 숨김 → 1줄 분류·제조사·OCR, 2줄 검색란·조회·＋등록 */
+    /* Lv.1 (현장): 엑셀 숨김 → 1줄 분류·제조사·OCR, 2줄 검색란·＋등록 */
     .sticky-wh-bar:has(> #btnWhStockExport.hidden) {
       grid-template-columns: minmax(0, 1fr) minmax(0, .45fr) auto auto;
       grid-template-areas:
         "whcat whven whven whocr"
-        "whsearch whsearch whgo whadd";
+        "whsearch whsearch whsearch whadd";
     }
     .sticky-wh-bar > #whCategorySelect,
     .sticky-wh-bar > #whVendorSelect {
@@ -1365,11 +1373,32 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       font-size: 11px !important; letter-spacing: -.02em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .sticky-wh-bar > #btnWhSearchGo {
-      height: 38px; min-height: 38px; padding: 0 8px; border-radius: 9px;
-      font-size: 12.5px;
-    }
   }
+
+  /* v30: 상단 통계 3칸 칼각 슬림 (창고 > 재고 탭 전용 — 월별 탭 통계는 그대로) */
+  #wsub-stock .wh-summary { gap: 5px; }
+  #wsub-stock .sum-box { height: 32px; padding: 0 8px; border-radius: 9px; display: flex; align-items: center; justify-content: space-between; gap: 6px; box-shadow: none; text-align: left; }
+  #wsub-stock .sum-label { font-size: 10.5px; line-height: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  #wsub-stock .sum-val { font-size: 14px; font-weight: 900; line-height: 1; margin-top: 0; letter-spacing: 0; font-variant-numeric: tabular-nums; white-space: nowrap; display: flex; align-items: center; }
+
+  /* v30: 창고 재고 한 줄 목록 (34px 촘촘) — [체크박스] [브랜드] [품명] [재고 N개] */
+  .wh-list-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow-sm); }
+  .wh-table-head, .wh-row { display: grid; grid-template-columns: 34px 66px minmax(0, 1fr) 54px; align-items: center; gap: 6px; padding: 0 10px; }
+  .wh-table-head { min-height: 32px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 11px; font-weight: 800; color: var(--muted); }
+  .wh-table-head .wh-col-qty { text-align: right; }
+  .wh-row { min-height: 34px; padding-top: 4px; padding-bottom: 4px; border-bottom: 1px solid #f1f5f9; transition: background .12s; }
+  .wh-row:last-child { border-bottom: 0; }
+  .wh-row.wh-clickable { cursor: pointer; }
+  .wh-row.wh-clickable:hover { background: #f8fafc; }
+  .wh-row.wh-clickable:active { background: #f1f5f9; }
+  .wh-row.selected { background: #eff6ff; }
+  .wh-row.low { box-shadow: inset 3px 0 0 var(--danger); }
+  .wh-chk-wrap { display: flex; align-items: center; justify-content: center; width: 30px; height: 28px; margin: -2px 0 -2px -2px; cursor: pointer; }
+  .wh-chk-wrap input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+  .wh-col-brand { font-size: 11.5px; font-weight: 800; color: #334155; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .wh-col-part { font-size: 13.5px; font-weight: 700; color: var(--text); line-height: 1.3; word-break: break-word; overflow-wrap: anywhere; }
+  .wh-col-qty { font-size: 14px; font-weight: 900; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .wh-col-qty.low { color: var(--danger); }
 
   /* v27: 창고 재고 카드 오른쪽은 현재 재고(N개)만 표시 + 카드 전체가 상세 모달 열기 버튼 */
   .wh-qty-box { flex: 0 0 auto; text-align: right; min-width: 0; display: flex; align-items: center; justify-content: flex-end; }
@@ -1653,16 +1682,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         <select class="wh-category-select" id="whCategorySelect" aria-label="분류 선택"></select>
         <select class="wh-vendor-select" id="whVendorSelect" aria-label="업체·상태 선택"></select>
         <input type="search" class="search-inp" id="whSearch" placeholder="품번 · 업체명 검색">
-        <button type="button" class="btn-query" id="btnWhSearchGo">조회</button>
         <input type="file" id="whOcrFile" accept="image/*" capture="environment" style="display:none;">
-        <button type="button" class="add-btn write-only hidden" id="btnWhOcr">📷 OCR</button>
+        <button type="button" class="add-btn write-only hidden" id="btnWhOcr" aria-label="사진 OCR">📷 사진</button>
         <button type="button" class="btn-sub write-only hidden" id="btnWhOpenAdd" aria-label="직접 등록">＋ 등록</button>
-        <button type="button" class="btn-export export-only hidden" id="btnWhStockExport" data-export="wh_items">엑셀</button>
+        <button type="button" class="btn-export export-only hidden empty" id="btnWhStockExport">엑셀 (0)</button>
       </div>
       <section class="wh-summary">
-        <div class="sum-box"><div class="sum-label">등록 품목</div><div class="sum-val" id="whSumKinds">0</div></div>
-        <div class="sum-box"><div class="sum-label">총 재고수</div><div class="sum-val" id="whSumQty">0</div></div>
-        <div class="sum-box"><div class="sum-label">부족(≤안전)</div><div class="sum-val c-bad" id="whSumLow">0</div></div>
+        <div class="sum-box"><div class="sum-label">품목</div><div class="sum-val" id="whSumKinds">0</div></div>
+        <div class="sum-box"><div class="sum-label">재고</div><div class="sum-val" id="whSumQty">0</div></div>
+        <div class="sum-box"><div class="sum-label">부족</div><div class="sum-val c-bad" id="whSumLow">0</div></div>
       </section>
       <div id="whStockList" class="col-list"></div>
     </div>
@@ -2076,6 +2104,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     wh: {
       items: [], logs: [], monthly: [], vendors: BASE_VENDORS.slice(), trash: [],
       search: '', vendorFilter: '전체', categoryFilter: '전체',
+      selectedIds: new Set(),
       busy: false, lastPendingSig: '', lastPendingId: '',
       adjTarget: null, adjMode: 'in', pendingAddPayload: null
     },
@@ -3288,7 +3317,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     } catch (e) {}
     triggerBlobDownload(blob, fileName);
   }
-  function triggerBlobDownload(blob, fileName) {
+  function triggerBlobDownload(blob, fileName, okMsg) {
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
@@ -3297,7 +3326,120 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     a.click();
     document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-    showToast('엑셀(CSV) 파일을 저장했습니다.');
+    showToast(okMsg || '엑셀(CSV) 파일을 저장했습니다.');
+  }
+
+  // ==========================================================================
+  // 9-B. v30: 창고 재고 선택 품목 즉시 .xlsx 저장 (순수 JS · 외부 CDN 없음)
+  //   - 선택한 품목만 브랜드 / 품명 / 재고 개수(숫자) 3열 · 시트명 재고목록
+  //   - UTF-8 한글 완벽 호환 · 모바일 navigator.share 지원 시 공유 시트
+  // ==========================================================================
+  function xmlEsc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function crc32(bytes) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < bytes.length; i++) {
+      c ^= bytes[i];
+      for (var k = 0; k < 8; k++) c = (c >>> 1) ^ (0xEDB88320 & -(c & 1));
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+  function makeZip(files) {
+    var enc = new TextEncoder();
+    var parts = [], central = [];
+    var offset = 0;
+    for (var f = 0; f < files.length; f++) {
+      var file = files[f];
+      var name = enc.encode(file.name);
+      var data = enc.encode(file.content);
+      var crc = crc32(data);
+      var lh = new Uint8Array(30 + name.length);
+      var dv = new DataView(lh.buffer);
+      dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true);
+      dv.setUint16(6, 0x0800, true); dv.setUint16(8, 0, true);
+      dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+      dv.setUint16(26, name.length, true); lh.set(name, 30);
+      parts.push(lh, data);
+
+      var ch = new Uint8Array(46 + name.length);
+      var cdv = new DataView(ch.buffer);
+      cdv.setUint32(0, 0x02014b50, true); cdv.setUint16(4, 20, true); cdv.setUint16(6, 20, true);
+      cdv.setUint16(8, 0x0800, true); cdv.setUint16(10, 0, true);
+      cdv.setUint32(16, crc, true); cdv.setUint32(20, data.length, true); cdv.setUint32(24, data.length, true);
+      cdv.setUint16(28, name.length, true); cdv.setUint32(42, offset, true); ch.set(name, 46);
+      central.push(ch);
+      offset += lh.length + data.length;
+    }
+    var cSize = 0;
+    for (var ci = 0; ci < central.length; ci++) cSize += central[ci].length;
+    var end = new Uint8Array(22);
+    var edv = new DataView(end.buffer);
+    edv.setUint32(0, 0x06054b50, true);
+    edv.setUint16(8, files.length, true); edv.setUint16(10, files.length, true);
+    edv.setUint32(12, cSize, true); edv.setUint32(16, offset, true);
+    var all = parts.concat(central);
+    all.push(end);
+    return new Blob(all, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  function buildWhXlsx(selectedItems) {
+    var sheetRows = '<row r="1"><c r="A1" t="inlineStr" s="1"><is><t>브랜드</t></is></c><c r="B1" t="inlineStr" s="1"><is><t>품명</t></is></c><c r="C1" t="inlineStr" s="1"><is><t>재고 개수</t></is></c></row>';
+    for (var i = 0; i < selectedItems.length; i++) {
+      var it = selectedItems[i];
+      var r = i + 2;
+      sheetRows += '<row r="' + r + '"><c r="A' + r + '" t="inlineStr"><is><t>' + xmlEsc(it.vendor) + '</t></is></c>' +
+        '<c r="B' + r + '" t="inlineStr"><is><t>' + xmlEsc(it.partNo) + '</t></is></c>' +
+        '<c r="C' + r + '"><v>' + Number(it.qty || 0) + '</v></c></row>';
+    }
+    return makeZip([
+      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="재고목록" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill></fills><borders count="1"><border/></borders><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="1" borderId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>' },
+      { name: 'xl/worksheets/sheet1.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="14" customWidth="1"/><col min="2" max="2" width="28" customWidth="1"/><col min="3" max="3" width="12" customWidth="1"/></cols><sheetData>' + sheetRows + '</sheetData></worksheet>' }
+    ]);
+  }
+  function whSelKey(item) {
+    if (!item) return '';
+    return (item.id !== undefined && item.id !== null && item.id !== '') ? String(item.id) : ('pn:' + String(item.partNo || ''));
+  }
+  function exportWhSelectedXlsx() {
+    if (!canExport()) { showToast('이 계정은 엑셀 저장을 사용할 수 없습니다.'); return; }
+    var picked = [];
+    if (state.wh.selectedIds && state.wh.selectedIds.size) {
+      for (var i = 0; i < state.wh.items.length; i++) {
+        if (state.wh.selectedIds.has(whSelKey(state.wh.items[i]))) picked.push(state.wh.items[i]);
+      }
+    }
+    if (!picked.length) { showToast('품목을 먼저 선택해 주세요'); return; }
+    try {
+      var fileName = '재고목록_' + kstTodayStr() + '.xlsx';
+      var blob = buildWhXlsx(picked);
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+      if (!isMobile) {
+        triggerBlobDownload(blob, fileName, '엑셀 파일을 저장했습니다.');
+        return;
+      }
+      try {
+        if (typeof File === 'function' && navigator.share && navigator.canShare) {
+          var xFile = new File([blob], fileName, { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+          if (navigator.canShare({ files: [xFile] })) {
+            navigator.share({ files: [xFile], title: fileName }).then(function () {
+              showToast('파일 저장/공유 창을 열었습니다.');
+            }).catch(function (err) {
+              if (err && err.name === 'AbortError') return;
+              triggerBlobDownload(blob, fileName, '엑셀 파일을 저장했습니다.');
+            });
+            return;
+          }
+        }
+      } catch (e2) {}
+      triggerBlobDownload(blob, fileName, '엑셀 파일을 저장했습니다.');
+    } catch (err) {
+      showToast('엑셀 저장에 실패했습니다.');
+    }
   }
 
   // ==========================================================================
@@ -3578,6 +3720,20 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       filtered.push(item);
     }
 
+    // v30: 선택 유지(state.wh.selectedIds) — 삭제된 품목 키만 정리하고, 필터·검색과 무관하게 유지
+    if (!state.wh.selectedIds || typeof state.wh.selectedIds.forEach !== 'function') state.wh.selectedIds = new Set();
+    var validKeys = {};
+    for (var vk2 = 0; vk2 < state.wh.items.length; vk2++) validKeys[whSelKey(state.wh.items[vk2])] = true;
+    var staleKeys = [];
+    state.wh.selectedIds.forEach(function (k) { if (!validKeys[k]) staleKeys.push(k); });
+    for (var sk = 0; sk < staleKeys.length; sk++) state.wh.selectedIds.delete(staleKeys[sk]);
+    var selCount = state.wh.selectedIds.size;
+    var exBtn = $('btnWhStockExport');
+    if (exBtn) {
+      exBtn.textContent = '엑셀 (' + selCount + ')';
+      if (selCount > 0) exBtn.classList.remove('empty'); else exBtn.classList.add('empty');
+    }
+
     var listEl = $('whStockList');
     listEl.innerHTML = '';
     if (filtered.length === 0) {
@@ -3586,40 +3742,98 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       empty.textContent = state.wh.items.length ? '검색 조건에 맞는 품목이 없습니다.' : '등록된 재고 품목이 없습니다.';
       listEl.appendChild(empty);
     } else {
+      var listCard = document.createElement('div');
+      listCard.className = 'wh-list-card';
+      var head = document.createElement('div');
+      head.className = 'wh-table-head';
+      head.innerHTML =
+        '<label class="wh-chk-wrap" title="현재 검색·필터 결과 전체 선택">' +
+          '<input type="checkbox" id="whChkAll" aria-label="전체 선택">' +
+        '</label>' +
+        '<div>브랜드</div>' +
+        '<div>품명</div>' +
+        '<div class="wh-col-qty">재고</div>';
+      listCard.appendChild(head);
+      var rowsEl = document.createElement('div');
+      rowsEl.id = 'whRows';
       for (var fl = 0; fl < filtered.length; fl++) {
         (function (item) {
           var isLow = Number(item.qty || 0) <= Number(item.minQty || 1);
-          var card = document.createElement('div');
-          card.className = 'wh-card' + (isLow ? ' low' : '') + (canWrite() ? ' wh-clickable' : '');
-          card.setAttribute('data-part', item.partNo || '');
+          var key = whSelKey(item);
+          var isSel = state.wh.selectedIds.has(key);
+          var row = document.createElement('div');
+          row.className = 'wh-row' + (isLow ? ' low' : '') + (isSel ? ' selected' : '') + (canWrite() ? ' wh-clickable' : '');
+          row.setAttribute('data-part', item.partNo || '');
 
-          // v28: 카드에서 최근 등록일자·금액·비고 요약줄(.wh-meta) 제거
-          // v27: 카드 오른쪽에는 현재 재고(N개)만 표시 (부족이면 빨간색)
-          card.innerHTML =
-            '<div class="wh-head">' +
-              '<div style="min-width:0;">' +
-                '<span class="wh-vendor">' + escapeHtml(item.vendor) + '</span>' +
-                '<span class="wh-cat-badge">' + escapeHtml(item.category || '실린더') + '</span>' +
-                '<div class="wh-part">' + escapeHtml(item.partNo) + '</div>' +
-              '</div>' +
-              '<div class="wh-qty-box">' +
-                '<div class="wh-qty' + (isLow ? ' low' : '') + '">' + item.qty + '개</div>' +
-              '</div>' +
-            '</div>';
+          var lbl = document.createElement('label');
+          lbl.className = 'wh-chk-wrap';
+          lbl.title = '선택';
+          var chk = document.createElement('input');
+          chk.type = 'checkbox';
+          chk.checked = isSel;
+          chk.setAttribute('aria-label', item.vendor + ' ' + item.partNo + ' 선택');
+          lbl.onclick = function (ev) { ev.stopPropagation(); };
+          chk.onclick = function (ev) { ev.stopPropagation(); };
+          chk.onchange = function (ev) {
+            ev.stopPropagation();
+            if (chk.checked) state.wh.selectedIds.add(key); else state.wh.selectedIds.delete(key);
+            renderWhAll();
+          };
+          lbl.appendChild(chk);
 
-          // v27: 카드 클릭/탭 → 기존 상세(입고/출고) 모달 바로 열기
+          var brand = document.createElement('div');
+          brand.className = 'wh-col-brand';
+          brand.textContent = item.vendor || '';
+          brand.title = item.vendor || '';
+
+          var part = document.createElement('div');
+          part.className = 'wh-col-part';
+          part.textContent = item.partNo || '';
+
+          var qty = document.createElement('div');
+          qty.className = 'wh-col-qty' + (isLow ? ' low' : '');
+          qty.textContent = Number(item.qty || 0) + '개';
+
+          row.appendChild(lbl);
+          row.appendChild(brand);
+          row.appendChild(part);
+          row.appendChild(qty);
+
+          // v30: 줄 클릭/탭 → 기존 상세(입고/출고) 모달 그대로 열기 (체크박스는 stopPropagation으로 차단)
           if (canWrite()) {
-            card.setAttribute('role', 'button');
-            card.setAttribute('tabindex', '0');
-            card.setAttribute('aria-label', item.vendor + ' ' + item.partNo + ' 재고 ' + item.qty + '개 상세 열기');
-            card.onclick = function () { openAdjModal(item); };
-            card.onkeydown = function (ev) {
+            row.setAttribute('role', 'button');
+            row.setAttribute('tabindex', '0');
+            row.setAttribute('aria-label', item.vendor + ' ' + item.partNo + ' 재고 ' + item.qty + '개 상세 열기');
+            row.onclick = function () { openAdjModal(item); };
+            row.onkeydown = function (ev) {
+              if (ev.target && ev.target.tagName === 'INPUT') return;
               if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openAdjModal(item); }
             };
           }
-          listEl.appendChild(card);
+          rowsEl.appendChild(row);
         })(filtered[fl]);
       }
+      listCard.appendChild(rowsEl);
+      listEl.appendChild(listCard);
+
+      // 전체 선택 체크박스: 현재 검색·필터 결과 전체(filtered)를 선택/해제 · indeterminate 반영
+      var chkAll = $('whChkAll');
+      var selInFiltered = 0;
+      for (var sfi = 0; sfi < filtered.length; sfi++) {
+        if (state.wh.selectedIds.has(whSelKey(filtered[sfi]))) selInFiltered++;
+      }
+      chkAll.checked = (filtered.length > 0 && selInFiltered === filtered.length);
+      chkAll.indeterminate = (selInFiltered > 0 && selInFiltered < filtered.length);
+      head.querySelector('label').onclick = function (ev) { ev.stopPropagation(); };
+      chkAll.onclick = function (ev) { ev.stopPropagation(); };
+      chkAll.onchange = function () {
+        var turnOn = chkAll.checked;
+        for (var i2 = 0; i2 < filtered.length; i2++) {
+          var fk = whSelKey(filtered[i2]);
+          if (turnOn) state.wh.selectedIds.add(fk); else state.wh.selectedIds.delete(fk);
+        }
+        renderWhAll();
+      };
     }
 
     // 월별 구매
@@ -4713,7 +4927,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       renderWhAll();
     };
     $('btnWhOpenAdd').onclick = openAddModal;
-    $('btnWhSearchGo').onclick = function () { renderWhAll(); showToast('재고를 조회했습니다.'); };
+    $('btnWhStockExport').onclick = exportWhSelectedXlsx;
     $('btnWhRefreshMonthly').onclick = function () { refreshWhMonthly(); };
     $('btnWhRefreshLogs').onclick = function () { refreshWhLogs(); };
 

@@ -1,6 +1,6 @@
 {
-  "name": "ILK 설비·공무 관리",
-  "short_name": "ILK 설비관리",
+  "name": "ILK 관리",
+  "short_name": "ILK 관리",
   "description": "(주)아이엘케이(ILK) 설비팀 동파 점검 및 창고 소모품 관리 PWA v14 (회원가입제 · Supabase + Cloud Vision OCR)",
   "start_url": "./index.html",
   "scope": "./",
