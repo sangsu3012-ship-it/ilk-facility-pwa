@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v27';
+      var CURRENT_VER = 'ilk-facility-pwa-v28';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -3568,11 +3568,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
           card.className = 'wh-card' + (isLow ? ' low' : '') + (canWrite() ? ' wh-clickable' : '');
           card.setAttribute('data-part', item.partNo || '');
 
-          var metaParts = [];
-          if (item.lastDate) metaParts.push('최근 ' + item.lastDate);
-          if (item.lastPrice > 0) metaParts.push(fmtWon(item.lastPrice) + '원');
-          if (item.memo) metaParts.push(item.memo);
-
+          // v28: 카드에서 최근 등록일자·금액·비고 요약줄(.wh-meta) 제거
           // v27: 카드 오른쪽에는 현재 재고(N개)만 표시 (부족이면 빨간색)
           card.innerHTML =
             '<div class="wh-head">' +
@@ -3580,7 +3576,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
                 '<span class="wh-vendor">' + escapeHtml(item.vendor) + '</span>' +
                 '<span class="wh-cat-badge">' + escapeHtml(item.category || '실린더') + '</span>' +
                 '<div class="wh-part">' + escapeHtml(item.partNo) + '</div>' +
-                (metaParts.length ? '<div class="wh-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '') +
               '</div>' +
               '<div class="wh-qty-box">' +
                 '<div class="wh-qty' + (isLow ? ' low' : '') + '">' + item.qty + '개</div>' +
