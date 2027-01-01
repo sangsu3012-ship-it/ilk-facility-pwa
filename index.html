@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v24';
+      var CURRENT_VER = 'ilk-facility-pwa-v26';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -1222,39 +1222,30 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
   .user-card.compact.open .user-detail { display: block; }
 
-  /* v20: PC 전용 가운데 기준 반반 분할 (모바일은 display:contents 로 100% 원본 유지!) */
+  /* v26: 홈 3칸(동파·창고·관리) 제거 → PC에서 엑셀 저장 카드가 전체 폭을 채운다 (모바일은 display:contents 유지) */
   .home-pc-split { display: contents; }
   @media (min-width: 900px) {
     body.app-mode .home-pc-split {
       display: grid !important;
-      grid-template-columns: 1fr 1fr !important;
+      grid-template-columns: 1fr !important;
       gap: 14px !important;
       align-items: stretch !important;
       margin-top: 14px !important;
     }
-    body.app-mode .home-pc-split > #homeMenuGrid {
-      margin: 0 !important;
-      height: 100% !important;
-      align-items: stretch !important;
-    }
-    body.app-mode .home-pc-split > #homeMenuGrid .menu-tile {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      padding: 16px 8px !important;
-      min-height: 100% !important;
-    }
     body.app-mode .home-pc-split > #homeExportCard {
       margin: 0 !important;
-      height: 100% !important;
+      width: 100% !important;
+      height: auto !important;
       display: flex !important;
       flex-direction: column !important;
       justify-content: center !important;
+    }
+    body.app-mode .home-pc-split > #homeExportCard.hidden {
+      display: none !important;
     }
     body.app-mode .home-pc-split > #homeExportCard .export-grid {
       display: grid !important;
-      grid-template-columns: 1fr 1fr !important;
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
       gap: 8px !important;
     }
   }
@@ -1269,6 +1260,44 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     color: #0f172a; font-size: 14px !important; font-weight: 800;
     cursor: pointer;
     text-overflow: ellipsis;
+  }
+
+  /* v26: 창고 분류 드롭다운 (업체 드롭다운 왼쪽) + 품목 카드 분류 배지 + 모달 분류 선택 */
+  .wh-category-select {
+    appearance: none; -webkit-appearance: none;
+    height: 44px; min-width: 92px; max-width: 140px; flex-shrink: 0;
+    padding: 0 28px 0 11px;
+    border: 1px solid #cbd5e1; border-radius: 10px;
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 9px center;
+    color: #0f172a; font-size: 14px !important; font-weight: 800;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+  .wh-cat-badge {
+    display: inline-block; margin-left: 5px; padding: 2px 7px; border-radius: 6px;
+    background: var(--accent-soft); color: var(--accent); font-size: 11px; font-weight: 800;
+    white-space: nowrap; vertical-align: middle;
+  }
+  select.wh-cat-input {
+    background: #ffffff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E") no-repeat right 12px center !important;
+    padding-right: 34px !important;
+    cursor: pointer;
+  }
+
+  /* v25: Lv.3 마스터 전용 상단 레벨 전환 드롭다운 */
+  .role-badge.master-switch { padding: 2px 6px 2px 10px !important; cursor: pointer; }
+  .lv-preview-select {
+    appearance: none; -webkit-appearance: none;
+    border: none; background: transparent;
+    color: inherit; font-weight: 800; font-size: 12.5px !important;
+    padding: 4px 16px 4px 2px; cursor: pointer; outline: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 2px center;
+  }
+  @media (min-width: 900px) {
+    body.app-mode .home-pc-split:has(> #homeExportCard.hidden) {
+      display: none !important;
+    }
   }
 </style>
 </head>
@@ -1418,24 +1447,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     </div>
 
     <div class="home-pc-split">
-    <!-- 한 줄에 3개: 동파 · 창고 · 관리 -->
-    <div class="home-tiles home-tiles-3" id="homeMenuGrid">
-      <button type="button" class="menu-tile primary" id="tileFreeze">
-        <div class="tile-top"><span class="tile-ico">🧊</span><span class="tile-badge"></span></div>
-        <div class="tile-title" id="tileFreezeTitle">동파</div>
-        <div class="tile-desc" id="tileFreezeDesc"></div>
-      </button>
-      <button type="button" class="menu-tile" id="tileWh">
-        <div class="tile-top"><span class="tile-ico">📦</span><span class="tile-badge" id="tileWhBadge"></span></div>
-        <div class="tile-title" id="tileWhTitle">창고</div>
-        <div class="tile-desc" id="tileWhDesc"></div>
-      </button>
-      <button type="button" class="menu-tile hidden" id="tileAdmin">
-        <div class="tile-top"><span class="tile-ico">⚙️</span><span class="tile-badge"></span></div>
-        <div class="tile-title">관리</div>
-        <div class="tile-desc"></div>
-      </button>
-    </div>
+    <!-- v26: 홈 3칸(동파 · 창고 · 관리) 제거 — 하단바/사이드바 메뉴로만 이동 -->
 
     <!-- 엑셀 저장 -->
     <section class="card hidden" id="homeExportCard">
@@ -1560,6 +1572,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     <div id="wsub-stock" class="col-list">
       <div id="whErrorBox" class="alert-box hidden"></div>
       <div class="sticky-wh-bar">
+        <select class="wh-category-select" id="whCategorySelect" aria-label="분류 선택"></select>
         <select class="wh-vendor-select" id="whVendorSelect" aria-label="업체·상태 선택"></select>
         <input type="search" class="search-inp" id="whSearch" placeholder="품번 · 업체명 검색">
         <button type="button" class="btn-query" id="btnWhSearchGo">조회</button>
@@ -1797,6 +1810,13 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     <h2 class="modal-title">품목 등록 · 입고</h2>
     <p class="modal-desc">이미 등록된 품번(공백·하이픈 무시)을 입력하면 새 행을 만들지 않고 기존 수량에 자동 합산됩니다.</p>
 
+    <div class="field-box" style="margin-bottom:10px;">
+      <label class="field-label" for="addCategory">분류 <span style="color:#dc2626;">*</span></label>
+      <select class="input wh-cat-input" id="addCategory" required>
+        <option value="">분류 선택</option>
+      </select>
+    </div>
+
     <div class="form-2col">
       <div class="field-box">
         <label class="field-label" for="addVendor">업체명</label>
@@ -1880,6 +1900,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       <div class="cand-row" id="ocrBrandCandRow"></div>
     </div>
 
+    <!-- v26: 입고(+) 모드에서 미등록 품번을 신규 등록할 때만 표시. 출고(-) 모드에서는 절대 표시하지 않는다. -->
+    <div class="field-box hidden" id="ocrCategoryWrap" style="margin-bottom:10px;">
+      <label class="field-label" for="ocrCategory">분류 (신규 등록) <span style="color:#dc2626;">*</span></label>
+      <select class="input wh-cat-input" id="ocrCategory">
+        <option value="">분류 선택</option>
+      </select>
+    </div>
+
     <div class="form-2col">
       <div class="field-box">
         <label class="field-label" for="ocrQty">수량</label>
@@ -1934,6 +1962,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   var BASE_VENDORS = ['TPC', 'YCP', 'ISTC', 'SMC', 'CKD', 'KOGANEI', 'FESTO'];
 
+  // v26: 창고 품목 분류 (서버 WH_CATEGORIES / DB check 제약과 동일)
+  var WH_CATEGORIES = ['실린더', '베어링', '모터', '레귤레이터', '솔레노이드 밸브'];
+
   // freeze_init 이 실패해도 화면이 비지 않도록 하는 기본 9개 항목 (서버 freeze_items와 동일)
   var DEFAULT_ITEMS = [
     { id: 'c1', zone: '에어콤프레샤실', title: '실내 온도·히터(열풍기) 가동', desc: '영상 유지, 히터 트립 여부' },
@@ -1966,11 +1997,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     users: [],
     wh: {
       items: [], logs: [], monthly: [], vendors: BASE_VENDORS.slice(), trash: [],
-      search: '', vendorFilter: '전체',
+      search: '', vendorFilter: '전체', categoryFilter: '전체',
       busy: false, lastPendingSig: '', lastPendingId: '',
       adjTarget: null, adjMode: 'in', pendingAddPayload: null
     },
-    ocr: { mode: 'in', matched: null, pendingPayload: null, seq: 0 }
+    ocr: { mode: 'in', matched: null, pendingPayload: null, seq: 0, recognitionId: '', submitting: false }
   };
 
   var draft = { date: '', time: '', temp: '', statuses: {}, notes: {} };
@@ -2123,7 +2154,18 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // ==========================================================================
   // 3. 권한 (역할별 UI)
   // ==========================================================================
-  function role() { return state.user ? state.user.role : ''; }
+  function role() {
+    if (!state.user) return '';
+    if (state.user.role === 'allrounder' && state.previewRole) return state.previewRole;
+    return state.user.role;
+  }
+  function isRealMaster() { return !!(state.user && state.user.role === 'allrounder'); }
+  function effectiveLevel() {
+    var r = role();
+    if (r === 'allrounder') return 3;
+    if (r === 'admin') return 2;
+    return 1;
+  }
   function isAllrounder() { return role() === 'allrounder'; }
   function isAdmin() { return role() === 'admin'; }
   function isWorker() { return role() === 'worker'; }
@@ -2354,6 +2396,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   function applyUser(user) {
     state.user = user || null;
+    // 로그인 기본값은 Lv.3 (마스터 화면). 이전 미리보기 레벨이 남지 않게 초기화.
+    state.previewRole = '';
   }
   function finishLogout() {
     state.token = '';
@@ -2363,6 +2407,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     showLoginScreen('로그아웃되었습니다.', '');
   }
   function logout() {
+    state.previewRole = '';
     var token = state.token;
     if (!token) { finishLogout(); return; }
     // 서버 세션 삭제 (실패해도 기기에서는 로그아웃 처리)
@@ -2414,10 +2459,34 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var u = state.user;
     if (!u) return;
     var rb = $('roleBadge');
-    var lvl = userLevel(u);
+    var lvl = effectiveLevel();
     var rbt = $('roleBadgeText');
-    if (rbt) rbt.textContent = levelLabel(lvl); else rb.textContent = levelLabel(lvl);
-    rb.className = 'role-badge role-' + u.role;
+    if (isRealMaster()) {
+      rb.className = 'role-badge role-' + role() + ' master-switch';
+      if (rbt) {
+        rbt.innerHTML = '<select id="lvPreviewSelect" class="lv-preview-select" aria-label="레벨 화면 미리보기">' +
+          '<option value="allrounder"' + (role() === 'allrounder' ? ' selected' : '') + '>Lv.3</option>' +
+          '<option value="admin"' + (role() === 'admin' ? ' selected' : '') + '>Lv.2</option>' +
+          '<option value="worker"' + (role() === 'worker' ? ' selected' : '') + '>Lv.1</option>' +
+          '</select>';
+        var lvSel = $('lvPreviewSelect');
+        if (lvSel) {
+          lvSel.onchange = function () {
+            state.previewRole = (lvSel.value === 'allrounder') ? '' : lvSel.value;
+            renderUserHeader();
+            applyRoleUI();
+            renderHome();
+            renderWhAll();
+            switchTab('home');
+            var nm = lvSel.value === 'allrounder' ? 'Lv.3 (마스터 전체)' : (lvSel.value === 'admin' ? 'Lv.2 (조회·엑셀 전용)' : 'Lv.1 (현장 화면)');
+            showToast(nm + ' 화면으로 전환했습니다.');
+          };
+        }
+      }
+    } else {
+      if (rbt) rbt.textContent = levelLabel(lvl); else rb.textContent = levelLabel(lvl);
+      rb.className = 'role-badge role-' + u.role;
+    }
     // 상단 제목 바로 밑에 이름 + 직책을 작게 표시 (예: 임상수 매니저)
     $('headerSub').textContent = u.displayName || '';
     $('freezeInspector').textContent = u.displayName;
@@ -2514,7 +2583,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   function renderHome() {
     var u = state.user;
     if (!u) return;
-    $('tileFreezeTitle').textContent = '동파';
+    if ($('tileFreezeTitle')) $('tileFreezeTitle').textContent = '동파';
     var lastLog = state.logs && state.logs.length ? state.logs[0] : null;
     if ($('tileFreezeDesc')) $('tileFreezeDesc').textContent = '';
 
@@ -2527,7 +2596,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var kinds = state.wh.items.length;
     var okCnt = Math.max(0, kinds - low);
     if ($('tileWhBadge')) $('tileWhBadge').textContent = '';
-    $('tileWhTitle').textContent = '창고';
+    if ($('tileWhTitle')) $('tileWhTitle').textContent = '창고';
     if ($('tileWhDesc')) $('tileWhDesc').textContent = '';
 
     if ($('homeStatKinds')) $('homeStatKinds').textContent = kinds;
@@ -3174,6 +3243,26 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
     return false;
   }
+  // v26: 창고 분류 드롭다운 · 모달 분류 선택 옵션 채우기
+  function fillCategorySelect(sel, includeAll) {
+    if (!sel) return;
+    sel.innerHTML = '';
+    var first = document.createElement('option');
+    first.value = includeAll ? '전체' : '';
+    first.textContent = includeAll ? '전체' : '분류 선택';
+    sel.appendChild(first);
+    for (var i = 0; i < WH_CATEGORIES.length; i++) {
+      var o = document.createElement('option');
+      o.value = WH_CATEGORIES[i];
+      o.textContent = WH_CATEGORIES[i];
+      sel.appendChild(o);
+    }
+  }
+  function initCategorySelects() {
+    fillCategorySelect($('whCategorySelect'), true);
+    fillCategorySelect($('addCategory'), false);
+    fillCategorySelect($('ocrCategory'), false);
+  }
   function fmtWon(n) {
     var x = Number(n || 0);
     return isNaN(x) ? '0' : x.toLocaleString('ko-KR');
@@ -3321,6 +3410,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     $('whSumQty').textContent = totalQty;
     $('whSumLow').textContent = lowCnt;
 
+    // v26: 분류 필터 드롭다운 (전체 + 5개 분류)
+    var cSel = $('whCategorySelect');
+    if (cSel) {
+      if (!cSel.options.length) fillCategorySelect(cSel, true);
+      cSel.value = (WH_CATEGORIES.indexOf(state.wh.categoryFilter) !== -1) ? state.wh.categoryFilter : '전체';
+      cSel.onchange = function () {
+        state.wh.categoryFilter = (WH_CATEGORIES.indexOf(cSel.value) !== -1) ? cSel.value : '전체';
+        renderWhAll();
+      };
+    }
+
     // 업체 필터 바 + datalist
     var vSet = {}, vList = ['전체', '부족만'];
     vSet['전체'] = true; vSet['부족만'] = true;
@@ -3361,6 +3461,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var filtered = [];
     for (var fi = 0; fi < state.wh.items.length; fi++) {
       var item = state.wh.items[fi];
+      if (state.wh.categoryFilter !== '전체' && (item.category || '실린더') !== state.wh.categoryFilter) {
+        continue;
+      }
       if (state.wh.vendorFilter === '부족만') {
         if (Number(item.qty || 0) > Number(item.minQty || 1)) continue;
       } else if (state.wh.vendorFilter !== '전체' && normVendor(item.vendor) !== state.wh.vendorFilter) {
@@ -3396,6 +3499,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
             '<div class="wh-head">' +
               '<div style="min-width:0;">' +
                 '<span class="wh-vendor">' + escapeHtml(item.vendor) + '</span>' +
+                '<span class="wh-cat-badge">' + escapeHtml(item.category || '실린더') + '</span>' +
                 '<div class="wh-part">' + escapeHtml(item.partNo) + '</div>' +
                 (metaParts.length ? '<div class="wh-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '') +
               '</div>' +
@@ -3530,6 +3634,10 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   function quickWhAdjust(item, mode, qty) {
     if (!canWrite()) return;
+    if (mode === 'out' && item.qty <= 0) {
+      showToast('재고 없음');
+      return;
+    }
     if (mode === 'out' && qty > item.qty) {
       showToast('현재 재고(' + item.qty + '개)보다 많이 출고할 수 없습니다.');
       return;
@@ -3573,6 +3681,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   function openAddModal() {
     if (!canWrite()) return;
     state.wh.pendingAddPayload = null;
+    $('addCategory').value = '';
     $('addVendor').value = '';
     $('addPartNo').value = '';
     $('addQty').value = '1';
@@ -3597,6 +3706,16 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     btn.textContent = mode === 'out' ? '출고 반영' : '입고 반영';
     btn.style.background = mode === 'out' ? 'var(--danger)' : 'var(--accent)';
     $('ocrConfirmBox').classList.add('hidden');
+    updateOcrCategoryVisibility();
+  }
+  // v26: 분류 선택란은 입고(+) 모드에서 미등록 품번을 신규 등록할 때만 보인다. 출고(-) 모드에서는 절대 표시하지 않는다.
+  function updateOcrCategoryVisibility() {
+    var wrap = $('ocrCategoryWrap');
+    if (!wrap) return;
+    var partNo = String($('ocrPartNo').value || '').trim();
+    var existing = partNo ? findWhItemByPartNo(partNo) : null;
+    var show = (state.ocr.mode === 'in') && !existing;
+    setHidden(wrap, !show);
   }
   function findWhItemByPartNo(partNo) {
     var pn = normCode(partNo);
@@ -3623,6 +3742,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     state.ocr.matched = res.matched || null;
     $('ocrVendor').value = (res.guessedVendor || '기타');
     $('ocrPartNo').value = String(res.guessedPartNo || '').toUpperCase();
+    updateOcrCategoryVisibility();
 
     var usageTxt = '';
     if (res.usage && res.usage.limit) usageTxt = ' (이번 달 ' + res.usage.used + ' / ' + res.usage.limit + '장)';
@@ -3654,6 +3774,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
             st.className = 'ocr-status-box ok';
             st.textContent = '선택됨: ' + c.vendor + ' ' + c.partNo + ' (현재 재고 ' + c.qty + '개)' + usageTxt;
             hideOcrConfirm();
+            updateOcrCategoryVisibility();
           };
           simRow.appendChild(b);
         })(res.candidates[i]);
@@ -3691,17 +3812,22 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (!canWrite()) return;
     state.ocr.matched = null;
     state.ocr.pendingPayload = null;
+    // v26: OCR 1회 인식당 인식 ID 1개 — 같은 인식의 중복 클릭·재시도를 서버(record_id)에서 중복 차감 방지
+    state.ocr.recognitionId = generateRecordId('OCR');
+    state.ocr.submitting = false;
     state.ocr.seq = (state.ocr.seq || 0) + 1;
     var mySeq = state.ocr.seq;
     var okBtn = $('btnOcrSubmit');
     okBtn.disabled = true;
     setOcrMode('in');
+    $('ocrCategory').value = '';
     $('ocrQty').value = '1';
     $('ocrDate').value = kstTodayStr();
     $('ocrPrice').value = '';
     $('ocrMemo').value = '';
     $('ocrVendor').value = '';
     $('ocrPartNo').value = '';
+    updateOcrCategoryVisibility();
     $('ocrConfirmBox').classList.add('hidden');
     $('ocrSimilarWrap').classList.add('hidden');
     $('ocrBrandCandWrap').classList.add('hidden');
@@ -3737,6 +3863,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   function submitOcr() {
     if (!canWrite()) { showToast('확인 전용 계정은 OCR 입출고를 할 수 없습니다.'); return; }
+    if (state.ocr.submitting) return; // v26: 제출 중 중복 클릭 잠금
     var vendor = normVendor($('ocrVendor').value);
     var partNo = String($('ocrPartNo').value || '').trim().toUpperCase();
     var qty = Math.floor(Number($('ocrQty').value || 0));
@@ -3748,37 +3875,60 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (qty < 1) { showToast('수량은 1 이상 입력해 주세요.'); return; }
 
     var existing = findWhItemByPartNo(partNo);
+    var submitBtn = $('btnOcrSubmit');
+    function lockOcrSubmit() {
+      state.ocr.submitting = true;
+      if (submitBtn) submitBtn.disabled = true;
+    }
+    function unlockOcrSubmit() {
+      state.ocr.submitting = false;
+      if (submitBtn) submitBtn.disabled = false;
+    }
+    // 같은 인식의 요청은 항상 같은 recordId → 두 번 클릭·재시도해도 중복 차감되지 않는다.
+    var recId = state.ocr.recognitionId || undefined;
 
     if (state.ocr.mode === 'out') {
       if (!existing) {
-        showToast('미등록 품번은 출고할 수 없습니다. 입고 탭으로 먼저 등록해 주세요.', 4000);
+        showToast('등록되지 않은 품번입니다.', 4000);
+        return;
+      }
+      if (existing.qty <= 0) {
+        showToast('재고 없음', 4000);
         return;
       }
       if (qty > existing.qty) {
         showToast('현재 재고(' + existing.qty + '개)보다 많이 출고할 수 없습니다.', 4000);
         return;
       }
+      lockOcrSubmit();
       runWhMutation('wh_adjust', {
+        recordId: recId,
         id: existing.id, partNo: existing.partNo, mode: 'out', qty: qty, date: '', price: 0,
         memo: memo || '사진 OCR 출고'
       }).then(function () {
         $('whOcrModal').classList.add('hidden');
-      }).catch(function () {});
+      }).catch(function () {}).then(unlockOcrSubmit);
       return;
     }
 
     // 입고(+) 모드
     if (existing) {
+      lockOcrSubmit();
       runWhMutation('wh_adjust', {
+        recordId: recId,
         id: existing.id, partNo: existing.partNo, mode: 'in', qty: qty, date: date, price: price,
         memo: memo || '사진 OCR 입고'
       }).then(function () {
         $('whOcrModal').classList.add('hidden');
-      }).catch(function () {});
+      }).catch(function () {}).then(unlockOcrSubmit);
       return;
     }
 
-    var payload = { vendor: vendor, partNo: partNo, qty: qty, date: date, price: price, memo: memo || '사진 OCR 자동 등록' };
+    // 미등록 품번 신규 등록 → 분류 필수
+    var category = String($('ocrCategory').value || '');
+    if (!category) { showToast('분류를 선택해 주세요.'); return; }
+
+    var payload = { recordId: recId, vendor: vendor, partNo: partNo, category: category, qty: qty, date: date, price: price, memo: memo || '사진 OCR 자동 등록' };
     if (!isKnownVendor(vendor)) {
       state.ocr.pendingPayload = payload;
       $('ocrConfirmMsg').innerHTML =
@@ -3787,9 +3937,10 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       return;
     }
 
+    lockOcrSubmit();
     runWhMutation('wh_add', payload).then(function () {
       $('whOcrModal').classList.add('hidden');
-    }).catch(function () {});
+    }).catch(function () {}).then(unlockOcrSubmit);
   }
 
   // ==========================================================================
@@ -4378,9 +4529,10 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if ($('btnSpendPrevYear')) $('btnSpendPrevYear').onclick = function () { spendState.year = (spendState.year || 2027) - 1; spendState.activeMonth = null; renderHomeSpendChart(); };
     if ($('btnSpendNextYear')) $('btnSpendNextYear').onclick = function () { spendState.year = (spendState.year || 2027) + 1; spendState.activeMonth = null; renderHomeSpendChart(); };
     renderHomeSpendChart();
-    $('tileFreeze').onclick = function () { switchTab('freeze'); };
-    $('tileWh').onclick = function () { switchTab('wh'); };
-    $('tileAdmin').onclick = function () { switchTab('admin'); };
+    // v26: 홈 3칸(동파·창고·관리) 제거 — 남아 있으면 null 안전하게 건너뜀
+    if ($('tileFreeze')) $('tileFreeze').onclick = function () { switchTab('freeze'); };
+    if ($('tileWh')) $('tileWh').onclick = function () { switchTab('wh'); };
+    if ($('tileAdmin')) $('tileAdmin').onclick = function () { switchTab('admin'); };
     var goHomeBtns = document.querySelectorAll('[data-gohome]');
     for (var gh = 0; gh < goHomeBtns.length; gh++) {
       goHomeBtns[gh].onclick = function () { switchTab('home'); };
@@ -4482,6 +4634,10 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       if (!t) return;
       var qty = Math.floor(Number($('adjQty').value || 0));
       if (qty < 1) { showToast('수량은 1 이상 입력해 주세요.'); return; }
+      if (state.wh.adjMode === 'out' && t.qty <= 0) {
+        showToast('재고 없음');
+        return;
+      }
       if (state.wh.adjMode === 'out' && qty > t.qty) {
         showToast('현재 재고(' + t.qty + '개)보다 많이 출고할 수 없습니다.');
         return;
@@ -4515,16 +4671,18 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       var date = $('addDate').value || kstTodayStr();
       var price = Number($('addPrice').value || 0);
       var memo = $('addMemo').value.trim();
+      var category = String($('addCategory').value || '');
 
       if (!partNo) { showToast('품번을 입력해 주세요.'); return; }
       if (qty < 1) { showToast('수량은 1 이상 입력해 주세요.'); return; }
+      if (!category) { showToast('분류를 선택해 주세요.'); return; }
 
       var pNorm = normCode(partNo);
       var existing = null;
       for (var i = 0; i < state.wh.items.length; i++) {
         if (normCode(state.wh.items[i].partNo) === pNorm) { existing = state.wh.items[i]; break; }
       }
-      var payload = { vendor: vendor, partNo: partNo, qty: qty, date: date, price: price, memo: memo };
+      var payload = { vendor: vendor, partNo: partNo, category: category, qty: qty, date: date, price: price, memo: memo };
 
       if (!existing && !isKnownVendor(vendor)) {
         state.wh.pendingAddPayload = payload;
@@ -4550,9 +4708,13 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         closeAddModal();
       }).catch(function () {});
     };
-    var addFieldIds = ['addVendor', 'addPartNo', 'addQty', 'addDate', 'addPrice', 'addMemo'];
+    var addFieldIds = ['addVendor', 'addPartNo', 'addCategory', 'addQty', 'addDate', 'addPrice', 'addMemo'];
     for (var af = 0; af < addFieldIds.length; af++) {
       $(addFieldIds[af]).addEventListener('input', function () {
+        state.wh.pendingAddPayload = null;
+        $('addVendorConfirm').classList.add('hidden');
+      });
+      $(addFieldIds[af]).addEventListener('change', function () {
         state.wh.pendingAddPayload = null;
         $('addVendorConfirm').classList.add('hidden');
       });
@@ -4577,14 +4739,22 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     $('btnOcrConfirmYes').onclick = function () {
       var p = state.ocr.pendingPayload;
       if (!p) return;
+      if (state.ocr.submitting) return;
       state.ocr.pendingPayload = null;
+      state.ocr.submitting = true;
+      var yb = $('btnOcrConfirmYes');
+      if (yb) yb.disabled = true;
       runWhMutation('wh_add', p).then(function () {
         $('whOcrModal').classList.add('hidden');
-      }).catch(function () {});
+      }).catch(function () {}).then(function () {
+        state.ocr.submitting = false;
+        if (yb) yb.disabled = false;
+      });
     };
-    var ocrFieldIds = ['ocrVendor', 'ocrPartNo', 'ocrQty', 'ocrDate', 'ocrPrice', 'ocrMemo'];
+    var ocrFieldIds = ['ocrVendor', 'ocrPartNo', 'ocrQty', 'ocrDate', 'ocrPrice', 'ocrMemo', 'ocrCategory'];
     for (var of = 0; of < ocrFieldIds.length; of++) {
-      $(ocrFieldIds[of]).addEventListener('input', hideOcrConfirm);
+      $(ocrFieldIds[of]).addEventListener('input', function () { hideOcrConfirm(); updateOcrCategoryVisibility(); });
+      $(ocrFieldIds[of]).addEventListener('change', function () { hideOcrConfirm(); updateOcrCategoryVisibility(); });
     }
     $('ocrBrandCandRow').addEventListener('click', hideOcrConfirm);
     $('ocrSimilarRow').addEventListener('click', hideOcrConfirm);
@@ -4623,6 +4793,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     $('checkDate').value = draft.date || kstTodayStr();
     $('checkTime').value = draft.time || kstNowTimeStr();
     $('tempInput').value = draft.temp || '';
+    initCategorySelects();
     bindEvents();
     preventZoomGestures();
 
