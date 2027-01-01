@@ -1301,8 +1301,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
 
   /* v29: 스마트폰(≤899px) 창고관리 상단 바 정확히 2줄 (엑셀 버튼을 ＋ 등록 바로 오른쪽으로 이동)
-     · 1줄: [분류] [제조사] [📷 OCR]
-     · 2줄: [검색란] [조회] [＋ 등록] [엑셀]
+     · Lv.3 기본   : 1줄 [분류] [제조사] [📷 OCR]          / 2줄 [검색란] [조회] [＋ 등록] [엑셀]
+     · Lv.2 읽기   : 1줄 [분류] [제조사]                 / 2줄 [검색란] [조회] [엑셀]  (OCR·＋등록 숨김)
+     · Lv.1 현장   : 1줄 [분류] [제조사] [📷 OCR]          / 2줄 [검색란] [조회] [＋ 등록]  (엑셀 숨김)
      PC(≥900px) 상단 바는 기존 flex 1줄 배치 그대로 유지한다. */
   @media (max-width: 899px) {
     .sticky-wh-bar {
@@ -1322,6 +1323,20 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     .sticky-wh-bar > #btnWhStockExport { grid-area: whexcel; }
     .sticky-wh-bar > #whSearch { grid-area: whsearch; }
     .sticky-wh-bar > #btnWhSearchGo { grid-area: whgo; }
+    /* Lv.2 (읽기 전용): OCR·＋등록 숨김 → 1줄 분류·제조사, 2줄 검색란·조회·엑셀 */
+    .sticky-wh-bar:has(> #btnWhOpenAdd.hidden) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, .6fr) auto auto;
+      grid-template-areas:
+        "whcat whven whven whven"
+        "whsearch whsearch whgo whexcel";
+    }
+    /* Lv.1 (현장): 엑셀 숨김 → 1줄 분류·제조사·OCR, 2줄 검색란·조회·＋등록 */
+    .sticky-wh-bar:has(> #btnWhStockExport.hidden) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, .45fr) auto auto;
+      grid-template-areas:
+        "whcat whven whven whocr"
+        "whsearch whsearch whgo whadd";
+    }
     .sticky-wh-bar > #whCategorySelect,
     .sticky-wh-bar > #whVendorSelect {
       width: 100%; min-width: 0; max-width: none; height: 36px;
@@ -1332,7 +1347,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .sticky-wh-bar > #whSearch {
-      width: 100%; min-width: 0; height: 38px; padding: 0 10px;
+      width: 100%; min-width: 0; height: 38px; padding: 0 8px;
       font-size: 14px; border-radius: 9px;
     }
     .sticky-wh-bar > #btnWhOcr {
@@ -1346,12 +1361,12 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .sticky-wh-bar > #btnWhStockExport {
-      height: 38px; min-height: 38px; padding: 0 4px !important; border-radius: 9px !important;
+      height: 38px; min-height: 38px; padding: 0 5px !important; border-radius: 9px !important;
       font-size: 11px !important; letter-spacing: -.02em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .sticky-wh-bar > #btnWhSearchGo {
-      height: 38px; min-height: 38px; padding: 0 11px; border-radius: 9px;
+      height: 38px; min-height: 38px; padding: 0 8px; border-radius: 9px;
       font-size: 12.5px;
     }
   }
