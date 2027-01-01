@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v26';
+      var CURRENT_VER = 'ilk-facility-pwa-v27';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -510,10 +510,10 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   .gauge-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
   .gauge-head span:first-child { font-size: 22px; font-weight: 900; }
   .inline-form { display: flex; align-items: flex-end; gap: 8px; }
-  .user-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .user-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-items: start; }
   @media (min-width: 640px) { .user-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (min-width: 1040px) { .user-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .user-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; background: var(--surface); box-shadow: var(--shadow-sm); min-width: 0; }
+  .user-card { border: 1px solid var(--line); border-radius: 14px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; background: var(--surface); box-shadow: var(--shadow-sm); min-width: 0; align-self: start; }
   .user-card.inactive { background: var(--surface-2); }
   .user-card.inactive .code-chip, .user-card.inactive .user-name { opacity: .55; }
   .user-head { display: flex; align-items: center; gap: 9px; }
@@ -1299,6 +1299,59 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       display: none !important;
     }
   }
+
+  /* v27: 스마트폰(≤899px) 창고관리 상단 바 정확히 2줄
+     · 1줄: [분류] [제조사] [OCR] [+등록]
+     · 2줄: [검색란(남는 너비 전체)] [조회]
+     PC(≥900px) 상단 바는 기존 flex 배치 그대로 유지한다. */
+  @media (max-width: 899px) {
+    .sticky-wh-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto auto;
+      grid-template-areas:
+        "whcat whven whocr whadd"
+        "whsearch whsearch whsearch whgo";
+      gap: 5px;
+      align-items: stretch;
+      flex-wrap: nowrap;
+    }
+    .sticky-wh-bar > #whCategorySelect { grid-area: whcat; }
+    .sticky-wh-bar > #whVendorSelect { grid-area: whven; }
+    .sticky-wh-bar > #btnWhOcr { grid-area: whocr; }
+    .sticky-wh-bar > #btnWhOpenAdd { grid-area: whadd; }
+    .sticky-wh-bar > #whSearch { grid-area: whsearch; }
+    .sticky-wh-bar > #btnWhSearchGo { grid-area: whgo; }
+    .sticky-wh-bar > #whCategorySelect,
+    .sticky-wh-bar > #whVendorSelect {
+      width: 100%; min-width: 0; max-width: none; height: 36px;
+      padding: 0 17px 0 6px;
+      font-size: 11.5px !important; font-weight: 800;
+      background-position: right 4px center;
+      background-size: 9px 9px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sticky-wh-bar > #whSearch {
+      width: 100%; min-width: 0; height: 38px; padding: 0 10px;
+      font-size: 14px; border-radius: 9px;
+    }
+    .sticky-wh-bar > #btnWhOcr,
+    .sticky-wh-bar > #btnWhOpenAdd {
+      height: 36px; min-height: 36px; padding: 0 6px; border-radius: 9px;
+      font-size: 11px; letter-spacing: -.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sticky-wh-bar > #btnWhSearchGo {
+      height: 38px; min-height: 38px; padding: 0 11px; border-radius: 9px;
+      font-size: 12.5px;
+    }
+  }
+
+  /* v27: 창고 재고 카드 오른쪽은 현재 재고(N개)만 표시 + 카드 전체가 상세 모달 열기 버튼 */
+  .wh-qty-box { flex: 0 0 auto; text-align: right; min-width: 0; display: flex; align-items: center; justify-content: flex-end; }
+  .wh-qty { font-size: 20px; font-weight: 900; line-height: 1.05; white-space: nowrap; }
+  .wh-card.wh-clickable { cursor: pointer; }
+  .wh-card.wh-clickable:hover { border-color: var(--line-strong); }
+  .wh-card.wh-clickable:active { background: var(--surface-2); }
 </style>
 </head>
 <body>
@@ -3398,40 +3451,42 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
   }
 
+  // v27: 분류 → 제조사 → 3개 수치(등록 품목 / 총 재고수 / 부족) → 목록 순으로 연동
   function renderWhAll() {
-    // 요약
-    var totalQty = 0, lowCnt = 0;
-    for (var i = 0; i < state.wh.items.length; i++) {
-      var it = state.wh.items[i];
-      totalQty += Number(it.qty || 0);
-      if (Number(it.qty || 0) <= Number(it.minQty || 1)) lowCnt++;
-    }
-    $('whSumKinds').textContent = state.wh.items.length;
-    $('whSumQty').textContent = totalQty;
-    $('whSumLow').textContent = lowCnt;
-
-    // v26: 분류 필터 드롭다운 (전체 + 5개 분류)
+    // 분류 필터 드롭다운 (전체 + 5개 분류)
     var cSel = $('whCategorySelect');
+    if (cSel && !cSel.options.length) fillCategorySelect(cSel, true);
+    var catFilter = (WH_CATEGORIES.indexOf(state.wh.categoryFilter) !== -1) ? state.wh.categoryFilter : '전체';
+    state.wh.categoryFilter = catFilter;
     if (cSel) {
-      if (!cSel.options.length) fillCategorySelect(cSel, true);
-      cSel.value = (WH_CATEGORIES.indexOf(state.wh.categoryFilter) !== -1) ? state.wh.categoryFilter : '전체';
+      cSel.value = catFilter;
       cSel.onchange = function () {
         state.wh.categoryFilter = (WH_CATEGORIES.indexOf(cSel.value) !== -1) ? cSel.value : '전체';
+        state.wh.vendorFilter = '전체'; // v27: 분류를 바꾸면 이전에 고른 제조사를 즉시 '전체'로 초기화
         renderWhAll();
       };
     }
 
-    // 업체 필터 바 + datalist
-    var vSet = {}, vList = ['전체', '부족만'];
-    vSet['전체'] = true; vSet['부족만'] = true;
-    for (var vi = 0; vi < state.wh.vendors.length; vi++) {
-      var vv = state.wh.vendors[vi];
-      if (vv && !vSet[vv]) { vSet[vv] = true; vList.push(vv); }
+    // ① 분류에 맞는 품목 (전체면 전체 품목)
+    var catItems = [];
+    var catLowCnt = 0;
+    for (var ci = 0; ci < state.wh.items.length; ci++) {
+      var cit = state.wh.items[ci];
+      if (catFilter !== '전체' && (cit.category || '실린더') !== catFilter) continue;
+      catItems.push(cit);
+      if (Number(cit.qty || 0) <= Number(cit.minQty || 1)) catLowCnt++;
     }
-    for (var vj = 0; vj < state.wh.items.length; vj++) {
-      var vn = normVendor(state.wh.items[vj].vendor);
-      if (vn && !vSet[vn]) { vSet[vn] = true; vList.push(vn); }
+
+    // ② 제조사 드롭다운: 고정 목록 대신 해당 분류에 실제 등록된 제조사만 (전체 + 제품 있으면 부족만 + 제조사들)
+    var vList = ['전체'];
+    if (catItems.length) vList.push('부족만');
+    for (var vi = 0; vi < catItems.length; vi++) {
+      var vn = normVendor(catItems[vi].vendor);
+      if (vn && vn !== '전체' && vn !== '부족만' && vList.indexOf(vn) === -1) vList.push(vn);
     }
+    // 선택돼 있던 제조사가 새 분류 목록에 없으면 '전체'로 되돌린다
+    if (vList.indexOf(state.wh.vendorFilter) === -1) state.wh.vendorFilter = '전체';
+    var vendorFilter = state.wh.vendorFilter;
     var vSel = $('whVendorSelect');
     if (vSel) {
       vSel.innerHTML = '';
@@ -3439,36 +3494,58 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         var v = vList[vk];
         var vo = document.createElement('option');
         vo.value = v;
-        vo.textContent = (v === '부족만') ? ('부족 (' + lowCnt + ')') : v;
-        if (state.wh.vendorFilter === v) vo.selected = true;
+        vo.textContent = (v === '부족만') ? ('부족 (' + catLowCnt + ')') : v;
+        if (vendorFilter === v) vo.selected = true;
         vSel.appendChild(vo);
       }
+      vSel.value = vendorFilter;
       vSel.onchange = function () {
         state.wh.vendorFilter = vSel.value;
         renderWhAll();
       };
     }
+
+    // ⑦ 신규 등록 자동완성(#whVendorDatalist)은 분류와 무관하게 전체 제조사 목록 유지
     var dl = $('whVendorDatalist');
     dl.innerHTML = '';
-    for (var d = 2; d < vList.length; d++) {
+    var dSet = {}, dList = [];
+    for (var di = 0; di < state.wh.vendors.length; di++) {
+      var dv = state.wh.vendors[di];
+      if (dv && dv !== '전체' && dv !== '부족만' && !dSet[dv]) { dSet[dv] = true; dList.push(dv); }
+    }
+    for (var dj = 0; dj < state.wh.items.length; dj++) {
+      var dvn = normVendor(state.wh.items[dj].vendor);
+      if (dvn && dvn !== '전체' && dvn !== '부족만' && !dSet[dvn]) { dSet[dvn] = true; dList.push(dvn); }
+    }
+    for (var d = 0; d < dList.length; d++) {
       var opt = document.createElement('option');
-      opt.value = vList[d];
+      opt.value = dList[d];
       dl.appendChild(opt);
     }
 
-    // 재고 목록
+    // ④⑤ 분류 + 제조사(전체/부족만/특정) 필터를 적용한 품목으로 3개 수치 계산 (없으면 0)
+    var statItems = [];
+    var totalQty = 0, lowCnt = 0;
+    for (var si = 0; si < catItems.length; si++) {
+      var sit = catItems[si];
+      if (vendorFilter === '부족만') {
+        if (Number(sit.qty || 0) > Number(sit.minQty || 1)) continue;
+      } else if (vendorFilter !== '전체' && normVendor(sit.vendor) !== vendorFilter) {
+        continue;
+      }
+      statItems.push(sit);
+      totalQty += Number(sit.qty || 0);
+      if (Number(sit.qty || 0) <= Number(sit.minQty || 1)) lowCnt++;
+    }
+    $('whSumKinds').textContent = statItems.length;
+    $('whSumQty').textContent = totalQty;
+    $('whSumLow').textContent = lowCnt;
+
+    // ⑥ 재고 목록: statItems에 검색어만 추가 적용
     var q = normCode(state.wh.search);
     var filtered = [];
-    for (var fi = 0; fi < state.wh.items.length; fi++) {
-      var item = state.wh.items[fi];
-      if (state.wh.categoryFilter !== '전체' && (item.category || '실린더') !== state.wh.categoryFilter) {
-        continue;
-      }
-      if (state.wh.vendorFilter === '부족만') {
-        if (Number(item.qty || 0) > Number(item.minQty || 1)) continue;
-      } else if (state.wh.vendorFilter !== '전체' && normVendor(item.vendor) !== state.wh.vendorFilter) {
-        continue;
-      }
+    for (var fi = 0; fi < statItems.length; fi++) {
+      var item = statItems[fi];
       if (q) {
         var hay = normCode(item.vendor + ' ' + item.partNo + ' ' + (item.memo || ''));
         if (hay.indexOf(q) === -1) continue;
@@ -3488,13 +3565,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         (function (item) {
           var isLow = Number(item.qty || 0) <= Number(item.minQty || 1);
           var card = document.createElement('div');
-          card.className = 'wh-card' + (isLow ? ' low' : '');
+          card.className = 'wh-card' + (isLow ? ' low' : '') + (canWrite() ? ' wh-clickable' : '');
+          card.setAttribute('data-part', item.partNo || '');
 
           var metaParts = [];
           if (item.lastDate) metaParts.push('최근 ' + item.lastDate);
           if (item.lastPrice > 0) metaParts.push(fmtWon(item.lastPrice) + '원');
           if (item.memo) metaParts.push(item.memo);
 
+          // v27: 카드 오른쪽에는 현재 재고(N개)만 표시 (부족이면 빨간색)
           card.innerHTML =
             '<div class="wh-head">' +
               '<div style="min-width:0;">' +
@@ -3504,25 +3583,19 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
                 (metaParts.length ? '<div class="wh-meta">' + escapeHtml(metaParts.join(' · ')) + '</div>' : '') +
               '</div>' +
               '<div class="wh-qty-box">' +
-                '<div class="wh-qty' + (isLow ? ' low' : '') + '">' + item.qty + '</div>' +
-                '<div class="wh-qty-sub">' + (isLow ? '부족' : '재고') + '</div>' +
+                '<div class="wh-qty' + (isLow ? ' low' : '') + '">' + item.qty + '개</div>' +
               '</div>' +
             '</div>';
 
+          // v27: 카드 클릭/탭 → 기존 상세(입고/출고) 모달 바로 열기
           if (canWrite()) {
-            var acts = document.createElement('div');
-            acts.className = 'wh-actions';
-            var bOut = document.createElement('button');
-            bOut.type = 'button'; bOut.className = 'btn-sub'; bOut.textContent = '-1 출고';
-            bOut.onclick = function () { quickWhAdjust(item, 'out', 1); };
-            var bIn = document.createElement('button');
-            bIn.type = 'button'; bIn.className = 'btn-sub'; bIn.textContent = '+1 입고';
-            bIn.onclick = function () { quickWhAdjust(item, 'in', 1); };
-            var bDet = document.createElement('button');
-            bDet.type = 'button'; bDet.className = 'btn-sub'; bDet.textContent = '상세';
-            bDet.onclick = function () { openAdjModal(item); };
-            acts.appendChild(bOut); acts.appendChild(bIn); acts.appendChild(bDet);
-            card.appendChild(acts);
+            card.setAttribute('role', 'button');
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('aria-label', item.vendor + ' ' + item.partNo + ' 재고 ' + item.qty + '개 상세 열기');
+            card.onclick = function () { openAdjModal(item); };
+            card.onkeydown = function (ev) {
+              if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openAdjModal(item); }
+            };
           }
           listEl.appendChild(card);
         })(filtered[fl]);
