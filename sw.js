@@ -1,12 +1,12 @@
 /**
- * ILK 설비·공무 관리 PWA Service Worker (v28 — 창고 재고 카드에서 최근 등록일자·금액·비고 요약줄 제거)
+ * ILK 설비·공무 관리 PWA Service Worker (v29 — 창고 재고 탭 엑셀 버튼을 상단 바 ＋ 등록 오른쪽으로 이동)
  *
- *  - CACHE_NAME = 'ilk-facility-pwa-v28'
+ *  - CACHE_NAME = 'ilk-facility-pwa-v29'
  *  - install 시 HTTP 캐시 무시(cache: 'reload')로 최신 파일만 저장
- *  - activate 시 v28 이외의 모든 구버전 캐시(v1~v27) 자동 삭제
+ *  - activate 시 v29 이외의 모든 구버전 캐시(v1~v28) 자동 삭제
  *  - navigate 및 index.html / manifest.json 은 항상 네트워크 우선
  */
-var CACHE_NAME = 'ilk-facility-pwa-v28';
+var CACHE_NAME = 'ilk-facility-pwa-v29';
 var SHELL_ASSETS = [
   './',
   './index.html',

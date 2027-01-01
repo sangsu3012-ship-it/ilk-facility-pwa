@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v28';
+      var CURRENT_VER = 'ilk-facility-pwa-v29';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -1300,17 +1300,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
   }
 
-  /* v27: 스마트폰(≤899px) 창고관리 상단 바 정확히 2줄
-     · 1줄: [분류] [제조사] [OCR] [+등록]
-     · 2줄: [검색란(남는 너비 전체)] [조회]
-     PC(≥900px) 상단 바는 기존 flex 배치 그대로 유지한다. */
+  /* v29: 스마트폰(≤899px) 창고관리 상단 바 정확히 2줄 (엑셀 버튼을 ＋ 등록 바로 오른쪽으로 이동)
+     · 1줄: [분류] [제조사] [📷 OCR]
+     · 2줄: [검색란] [조회] [＋ 등록] [엑셀]
+     PC(≥900px) 상단 바는 기존 flex 1줄 배치 그대로 유지한다. */
   @media (max-width: 899px) {
     .sticky-wh-bar {
       display: grid;
-      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) auto auto;
+      grid-template-columns: minmax(0, 1fr) auto auto auto;
       grid-template-areas:
-        "whcat whven whocr whadd"
-        "whsearch whsearch whsearch whgo";
+        "whcat whven whven whocr"
+        "whsearch whgo whadd whexcel";
       gap: 5px;
       align-items: stretch;
       flex-wrap: nowrap;
@@ -1319,6 +1319,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     .sticky-wh-bar > #whVendorSelect { grid-area: whven; }
     .sticky-wh-bar > #btnWhOcr { grid-area: whocr; }
     .sticky-wh-bar > #btnWhOpenAdd { grid-area: whadd; }
+    .sticky-wh-bar > #btnWhStockExport { grid-area: whexcel; }
     .sticky-wh-bar > #whSearch { grid-area: whsearch; }
     .sticky-wh-bar > #btnWhSearchGo { grid-area: whgo; }
     .sticky-wh-bar > #whCategorySelect,
@@ -1334,10 +1335,19 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       width: 100%; min-width: 0; height: 38px; padding: 0 10px;
       font-size: 14px; border-radius: 9px;
     }
-    .sticky-wh-bar > #btnWhOcr,
-    .sticky-wh-bar > #btnWhOpenAdd {
+    .sticky-wh-bar > #btnWhOcr {
       height: 36px; min-height: 36px; padding: 0 6px; border-radius: 9px;
       font-size: 11px; letter-spacing: -.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sticky-wh-bar > #btnWhOpenAdd {
+      height: 38px; min-height: 38px; padding: 0 6px; border-radius: 9px;
+      font-size: 11px; letter-spacing: -.02em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .sticky-wh-bar > #btnWhStockExport {
+      height: 38px; min-height: 38px; padding: 0 4px !important; border-radius: 9px !important;
+      font-size: 11px !important; letter-spacing: -.02em;
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .sticky-wh-bar > #btnWhSearchGo {
@@ -1632,6 +1642,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         <input type="file" id="whOcrFile" accept="image/*" capture="environment" style="display:none;">
         <button type="button" class="add-btn write-only hidden" id="btnWhOcr">📷 OCR</button>
         <button type="button" class="btn-sub write-only hidden" id="btnWhOpenAdd" aria-label="직접 등록">＋ 등록</button>
+        <button type="button" class="btn-export export-only hidden" id="btnWhStockExport" data-export="wh_items">엑셀</button>
       </div>
       <section class="wh-summary">
         <div class="sum-box"><div class="sum-label">등록 품목</div><div class="sum-val" id="whSumKinds">0</div></div>
@@ -1639,7 +1650,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         <div class="sum-box"><div class="sum-label">부족(≤안전)</div><div class="sum-val c-bad" id="whSumLow">0</div></div>
       </section>
       <div id="whStockList" class="col-list"></div>
-      <div style="text-align:right;"><button type="button" class="btn-export export-only hidden" data-export="wh_items">엑셀 저장</button></div>
     </div>
 
     <div id="wsub-monthly" class="col-list hidden">
