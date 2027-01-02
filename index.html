@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v34';
+      var CURRENT_VER = 'ilk-facility-pwa-v35';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -50,7 +50,7 @@
  *   - Supabase 키(anon/service_role)는 절대 여기에 넣지 마세요. 이 앱은 키를 사용하지 않습니다.
  * ========================================================================== */
 window.ILK_CONFIG = window.ILK_CONFIG || {};
-window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
+window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
 </script>
 <style>
   :root {
@@ -2549,13 +2549,18 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // v34: 요청 시퀀스(reqId) — 늦게 도착한 이전 응답이 최신 결과·로딩 상태를 절대 덮어쓰지 못하게 차단
   var _reqSeq = {};
   var _reqEpoch = 0;
-  function qBegin(key) {
+  function qBegin(key, silent) {
     var q = qState(key);
     var wasLoading = !!q.loading;
     _reqSeq[key] = (_reqSeq[key] || 0) + 1;
-    q.loading = true;
-    q.error = false;
-    return { key: key, id: _reqSeq[key], epoch: _reqEpoch, wasLoading: wasLoading };
+    if (silent) {
+      // v35 SWR: 스냅샷을 이미 보여 주는 중이면 '조회 중...' 배너로 덮지 않고 조용히 백그라운드 갱신
+      if (q.loading) q.loading = false;
+    } else {
+      q.loading = true;
+      q.error = false;
+    }
+    return { key: key, id: _reqSeq[key], epoch: _reqEpoch, wasLoading: wasLoading, silent: !!silent };
   }
   function isLatestReq(req) {
     return !!req && req.epoch === _reqEpoch && _reqSeq[req.key] === req.id;
@@ -2677,6 +2682,92 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
   function clearStoredToken() { lsDel(LS_TOKEN); ssDel(LS_TOKEN); }
 
+  // ==========================================================================
+  // 2-A. v35: SWR 로컬 스냅샷 — 사원번호별 마지막 성공 데이터를 즉시 표시 + 백그라운드 갱신
+  //   · 저장 항목: user · freeze items/logs · wh items/logs/monthly/vendors
+  //   · 로그아웃·세션 만료 시 삭제, 새 데이터가 오면 기존 reqId 가드로 교체
+  // ==========================================================================
+  var SNAP_PREFIX = 'ilk_v35_snap_';
+  var SNAP_DEBOUNCE_MS = 400;
+  var _snapTimer = null;
+  var _snapDisabled = false;
+  function snapshotKey(empNo) { return SNAP_PREFIX + String(empNo || 'unknown'); }
+  function currentEmpNoForSnapshot() {
+    if (state.user && state.user.empNo) return String(state.user.empNo);
+    return lsGet(LS_LAST_EMP, '') || '';
+  }
+  function clearSnapshotFor(empNo) {
+    var emp = String(empNo || currentEmpNoForSnapshot() || '');
+    if (emp) { lsDel(snapshotKey(emp)); return; }
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf(SNAP_PREFIX) === 0) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+  }
+  function clearSnapshotForUser() { clearSnapshotFor(currentEmpNoForSnapshot()); }
+  function cancelSnapshotSave() { if (_snapTimer) { clearTimeout(_snapTimer); _snapTimer = null; } }
+  function readSnapshot(empNo) {
+    if (!empNo) return null;
+    try {
+      var raw = lsGet(snapshotKey(empNo), '');
+      if (!raw) return null;
+      var s = JSON.parse(raw);
+      if (!s || s.v !== 35 || String(s.empNo) !== String(empNo) || !s.user) return null;
+      return s;
+    } catch (e) { return null; }
+  }
+  function buildSnapshot() {
+    if (_snapDisabled) return null;
+    if (!state.user || !state.user.empNo) return null;
+    return {
+      v: 35,
+      empNo: String(state.user.empNo),
+      savedAt: Date.now(),
+      user: state.user,
+      greeting: state.greeting || '',
+      freezeItems: state.items || [],
+      freezeLogs: state.logs || [],
+      whItems: state.wh.items || [],
+      whMonthly: state.wh.monthly || [],
+      whVendors: state.wh.vendors || [],
+      whLogs: state.wh.usageLoaded ? (state.wh.usageLogs || []) : (state.wh.logs || [])
+    };
+  }
+  function saveSnapshotNow() {
+    try {
+      var snap = buildSnapshot();
+      if (!snap) return;
+      lsSet(snapshotKey(snap.empNo), JSON.stringify(snap));
+    } catch (e) {
+      // 저장 공간 부족 등은 조용히 무시 (앱은 정상 동작)
+    }
+  }
+  function scheduleSnapshotSave() {
+    if (_snapTimer) clearTimeout(_snapTimer);
+    _snapTimer = setTimeout(function () { _snapTimer = null; saveSnapshotNow(); }, SNAP_DEBOUNCE_MS);
+  }
+  function applySnapshotToState(snap) {
+    if (!snap) return false;
+    if (snap.user) state.user = snap.user;
+    if (snap.greeting) state.greeting = snap.greeting;
+    if (Array.isArray(snap.freezeItems) && snap.freezeItems.length) state.items = snap.freezeItems;
+    if (Array.isArray(snap.freezeLogs)) state.logs = snap.freezeLogs;
+    if (Array.isArray(snap.whItems)) state.wh.items = snap.whItems;
+    if (Array.isArray(snap.whMonthly)) state.wh.monthly = snap.whMonthly;
+    if (Array.isArray(snap.whVendors) && snap.whVendors.length) state.wh.vendors = snap.whVendors;
+    if (Array.isArray(snap.whLogs)) {
+      state.wh.usageLogs = snap.whLogs.slice();
+      state.wh.usageLoaded = true;
+      state.wh.logs = snap.whLogs.slice(0, 120);
+    }
+    qSet('freeze', false, false);
+    qSet('stock', false, false);
+    qSet('logs', false, false);
+    return true;
+  }
+
   function kstTodayStr() {
     var now = new Date();
     var utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
@@ -2727,23 +2818,32 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var cfg = window.ILK_CONFIG || {};
     return cfg.functionUrl || cfg.supabaseUrl || cfg.apiUrl || '';
   }
+  // v35: Edge Function 을 항상 서울(ap-northeast-2)에서 실행 — DB(서울)와 같은 리전이라 왕복 지연 최소
+  //      (한국에서는 기본값도 서울이지만, 해외 접속에서도 서울 엣지로 고정되어 데이터 조회가 더 빠르다)
+  var FORCE_FUNCTION_REGION = 'ap-northeast-2';
+  function withForceRegion(u) {
+    if (!u || u.indexOf('forceFunctionRegion=') !== -1) return u;
+    return u + (u.indexOf('?') === -1 ? '?' : '&') + 'forceFunctionRegion=' + FORCE_FUNCTION_REGION;
+  }
   function resolveApiUrl(raw) {
     var s = String(raw || '').trim().replace(/\/+$/, '');
     if (!s) return '';
     if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
-    if (s.indexOf('/functions/v1/') !== -1) return s;
-    if (/\/functions\/v1$/.test(s)) return s + '/ilk-api';
-    if (/^https?:\/\/[^\/]+$/.test(s)) return s + '/functions/v1/ilk-api';
-    return s;
+    if (s.indexOf('/functions/v1/') !== -1) return withForceRegion(s);
+    if (/\/functions\/v1$/.test(s)) return withForceRegion(s + '/ilk-api');
+    if (/^https?:\/\/[^\/]+$/.test(s)) return withForceRegion(s + '/functions/v1/ilk-api');
+    return withForceRegion(s);
   }
 
   function handleSessionExpired(json) {
     if (!state.token && !state.user) return;
     var blocked = json && json.code === 'ACCOUNT_DISABLED';
+    var snapEmp = currentEmpNoForSnapshot(); // v35: 지우기 전에 사원번호 확보
     state.token = '';
     state.user = null;
     state.greeting = '';
     clearStoredToken();
+    clearSnapshotFor(snapEmp); // v35: 세션 만료 시 SWR 스냅샷 삭제
     _reqEpoch++;      // v34: 세션 만료 뒤 도착하는 이전 요청 응답 무시
     cacheReset();
     setTimeout(function () {
@@ -2809,7 +2909,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // ==========================================================================
   // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
   // ==========================================================================
-  var APP_VERSION = 'v34';
+  var APP_VERSION = 'v35';
   var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
   var _origFavicon = '';
   function setFaviconMaint(on) {
@@ -2906,6 +3006,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       if (!known) return;
       applyMaintStatus({ updating: updating, version: version });
     }).catch(function () { maintState.checking = false; });
+  }
+  // v35: status 폴링 — 탭이 보일 때만 30초 주기, 숨김 탭에서는 생략, 보이는 순간 즉시 확인
+  var MAINT_POLL_VISIBLE_MS = 30000;
+  function startMaintPolling() {
+    if (maintState.timer) clearInterval(maintState.timer);
+    maintState.timer = setInterval(function () {
+      if (document.hidden) return;
+      checkMaintStatus();
+    }, MAINT_POLL_VISIBLE_MS);
   }
 
   // ==========================================================================
@@ -3175,6 +3284,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var of = $('whOcrFile'); if (of) of.value = '';
   }
   function finishLogout() {
+    var snapEmp = currentEmpNoForSnapshot(); // v35: 로그아웃 시 SWR 스냅샷 삭제
+    cancelSnapshotSave();
+    clearSnapshotFor(snapEmp);
     state.token = '';
     state.user = null;
     state.greeting = '';
@@ -3209,37 +3321,92 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     apiCall('logout', { token: token }).catch(function () {}).then(function () { finishLogout(); });
   }
 
+  // v35: me 완료를 기다리지 않고 freeze_init · wh_init(skipLogs) · wh_logs 를 동시에 발사
+  function startBootDataFetch(silent) {
+    var sg = _sessionGen;
+    var wg = _cacheGen['wh_init'] || 0;
+    var p1 = loadFreezeInit(silent);
+    var p2 = loadWhInit({ skipLogs: true, silent: silent });
+    var p3 = loadWhLogsAll(silent);
+    Promise.all([p2, p3]).then(function (arr) {
+      // 두 응답이 합쳐지면 '재고' 탭용 wh_init 캐시를 채운다 → 곧바로 창고>재고 진입 시 서버 호출 0회
+      if (sg !== _sessionGen || wg !== (_cacheGen['wh_init'] || 0)) return;
+      var lite = arr[0], logsRes = arr[1];
+      if (!lite || !logsRes || !Array.isArray(lite.items) || !Array.isArray(logsRes.logs)) return;
+      if (cachePeek('wh_init')) return;
+      cacheStore('wh_init', {
+        ok: true, items: lite.items, logs: logsRes.logs.slice(0, 120),
+        monthly: lite.monthly || [], vendors: lite.vendors || []
+      });
+      cacheStore('wh_logs', { ok: true, logs: logsRes.logs });
+    }).catch(function () {});
+    return [p1, p2, p3];
+  }
+
   function tryAutoLogin() {
     state.token = getStoredToken();
     if (!state.token) {
-      var lastEmp = lsGet(LS_LAST_EMP, '');
-      if (lastEmp && $('loginEmpNo') && !$('loginEmpNo').value) $('loginEmpNo').value = lastEmp;
+      var lastEmp0 = lsGet(LS_LAST_EMP, '');
+      if (lastEmp0 && $('loginEmpNo') && !$('loginEmpNo').value) $('loginEmpNo').value = lastEmp0;
       showLoginScreen();
       return;
     }
-    showLoginMsg('저장된 로그인 확인 중...', '');
+    var lastEmpNo = lsGet(LS_LAST_EMP, '');
+    var snap = readSnapshot(lastEmpNo);
+    var hasSnap = false;
+    if (snap && snap.user) {
+      // v35 SWR: 마지막 성공 스냅샷으로 앱 화면을 즉시 그리고, 최신 데이터는 백그라운드로 갱신
+      applyUser(snap.user);
+      applySnapshotToState(snap);
+      hasSnap = true;
+      enterApp(snap.greeting || buildGreeting(snap.user.role, snap.user.displayName), { skipLoad: true });
+    } else {
+      showLoginMsg('저장된 로그인 확인 중...', '');
+    }
+    // v35: me 완료를 기다리지 않고 데이터 3종을 먼저 동시에 발사 (스냅샷 있으면 조용한 백그라운드 갱신)
+    startBootDataFetch(hasSnap);
     apiCall('me', {}).then(function (res) {
       if (!res.user || !res.user.empNo) {
-        clearStoredToken();
-        showLoginScreen();
+        finishLogout();
         return;
       }
-      if (lsGet(LS_AUTO, '0') !== '1' && !ssGet(LS_TOKEN, '')) { // v34: 미정의 TOKEN_KEY 버그 수정 — 자동로그인 OFF(sessionStorage) 새로고침 정상
-        clearStoredToken();
-        showLoginScreen();
+      if (lsGet(LS_AUTO, '0') !== '1' && !ssGet(LS_TOKEN, '')) { // v34: 자동로그인 OFF(sessionStorage) 새로고침 정상
+        finishLogout();
         return;
       }
-      applyUser(res.user);
-      enterApp(res.greeting);
+      if (hasSnap) {
+        // 스냅샷으로 이미 입장한 상태 — 사용자 정보만 최신으로 갱신
+        var changed = !!(state.user && (state.user.role !== res.user.role || state.user.level !== res.user.level));
+        state.user = res.user;
+        state.greeting = res.greeting || state.greeting || '';
+        renderUserHeader();
+        applyRoleUI();
+        if (changed) {
+          resetUiByLevel();
+          switchTab('home', true);
+        }
+        scheduleSnapshotSave();
+        return;
+      }
+      // 스냅샷 없이 4요청 병렬 시작 — me 가 오면 화면을 열고, 이미 떠 있는 데이터 응답은 각 로더가 반영한다
+      state.user = res.user;
+      state.previewRole = '';
+      resetUiByLevel();
+      cancelDebounceTimers();
+      enterApp(res.greeting, { skipLoad: true });
+      scheduleSnapshotSave();
     }).catch(function (err) {
       if (err.status === 401 || err.code === 'ACCOUNT_DISABLED') {
-        state.token = '';
-        state.user = null;
-        state.greeting = '';
-        clearStoredToken();
+        finishLogout();
         showLoginScreen(err.message || '다시 로그인해 주세요.', err.code === 'ACCOUNT_DISABLED' ? 'bad big' : 'bad');
       } else if (err.code === 'NO_URL') {
         showLoginScreen('⚙️ 서버 주소 설정을 먼저 해 주세요.', 'warn');
+      } else if (err.code === 'MAINTENANCE') {
+        showLoginScreen('업데이트 중입니다. 잠시 후 다시 시도해 주세요.', 'warn');
+        setHidden($('btnRetryAuto'), false);
+      } else if (hasSnap) {
+        // 스냅샷 화면은 그대로 유지하고 연결 상태만 알린다
+        try { showToast('서버 갱신 실패: ' + err.message, 3400); } catch (e) {}
       } else {
         showLoginScreen('자동 로그인 확인 실패: ' + err.message, 'warn');
         setHidden($('btnRetryAuto'), false);
@@ -3323,7 +3490,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }, 6000);
   }
 
-  function enterApp(greeting) {
+  function enterApp(greeting, opts) {
+    opts = opts || {};
     setHidden($('loginScreen'), true);
     setHidden($('appScreen'), false);
     document.body.classList.add('app-mode');
@@ -3335,10 +3503,12 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     eu.tab = 'home'; // v34: 처음 들어가는 레벨은 항상 홈에서 시작 (레벨별 첫 상태도 home)
     if (!eu.freezeSub) eu.freezeSub = canWrite() ? 'check' : 'history';
     if (eu.freezeSub === 'check' && !canWrite()) eu.freezeSub = 'history';
-    qSet('freeze', true, false); qSet('stock', true, false); qSet('logs', true, false);
+    if (!opts.skipLoad) {
+      qSet('freeze', true, false); qSet('stock', true, false); qSet('logs', true, false);
+    }
     switchTab('home');
     showWelcomeBanner(state.greeting);
-    loadAllData();
+    if (!opts.skipLoad) loadAllData();
   }
 
   function switchTab(name, noScroll) {
@@ -4237,6 +4407,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     });
     chain.then(function () {
       if (done > 0) {
+        scheduleSnapshotSave();
         cacheDrop('freeze_logs');
         cacheStore('freeze_logs', { ok: true, logs: state.logs || [] });
       }
@@ -4264,6 +4435,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       if (Array.isArray(res.logs)) state.logs = res.logs;
       var u = uiState();
       if (u.frzSelected) delete u.frzSelected[String(recordId)];
+      scheduleSnapshotSave();
       cacheDrop('freeze_logs');
       cacheStore('freeze_logs', { ok: true, logs: state.logs || [] });
       closeFreezeDetail();
@@ -4365,9 +4537,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     return Promise.all([p1, p2, p3]);
   }
 
-  function loadFreezeInit() {
-    var req = qBegin('freeze');
-    if (!req.wasLoading) { queueRenderHome(); renderHistoryIfActive(); }
+  function loadFreezeInit(silent) {
+    var req = qBegin('freeze', silent);
+    if (!req.wasLoading && !silent) { queueRenderHome(); renderHistoryIfActive(); }
     return apiCall('freeze_init', {}).then(function (res) {
       state.connected = true;
       var itemsChanged = false;
@@ -4380,12 +4552,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       }
       state.logs = Array.isArray(res.logs) ? res.logs : [];
       qEnd(req, false);
+      scheduleSnapshotSave(); // v35: 마지막 성공 데이터 SWR 스냅샷 저장
       queueRenderHome();
       renderFreezeCheckIfActive();
       renderHistoryIfActive();
     }).catch(function (err) {
       if (!isLatestReq(req)) return;
       var m = !!(err && err.code === 'MAINTENANCE');
+      if (silent) { qEnd(req, false); return; } // v35: 스냅샷 표시 중 조용한 갱신 실패는 기존 화면 유지
       qEnd(req, !m);
       queueRenderHome();
       renderHistoryIfActive();
@@ -4394,7 +4568,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   // v34: force=true(날짜·점검자 변경)면 캐시를 건너뛰고 1회 조회, 기본(재진입)은 30초 TTL 캐시 사용
   function refreshFreezeLogs(silent, force) {
-    var req = qBegin('freeze');
+    // v35 SWR: 이미 표시 중인 스냅샷/목록이 있으면 '조회 중...'으로 덮지 않고 조용히 갱신
+    var swrSilent = !!silent && !!(state.logs && state.logs.length > 0);
+    var req = qBegin('freeze', swrSilent);
     if (!force) {
       var c = cachePeek('freeze_logs');
       if (c) { // 캐시 유효 → 서버 호출 0회, 즉시 렌더
@@ -4406,19 +4582,21 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         return Promise.resolve(c.data);
       }
     }
-    if (!req.wasLoading) { renderHistoryIfActive(); queueRenderHome(); }
+    if (!req.wasLoading && !swrSilent) { renderHistoryIfActive(); queueRenderHome(); }
     if (force) cacheDrop('freeze_logs');
     return cacheFetch('freeze_logs', function () { return apiCall('freeze_logs', { limit: 200 }); }).then(function (res) {
       if (!isLatestReq(req)) return res;
       state.connected = true;
       state.logs = Array.isArray(res.logs) ? res.logs : [];
       qEnd(req, false);
+      scheduleSnapshotSave();
       renderHistoryIfActive();
       queueRenderHome();
       return res;
     }).catch(function (err) {
       if (!isLatestReq(req)) return;
       var m = !!(err && err.code === 'MAINTENANCE');
+      if (swrSilent) { qEnd(req, false); return; }
       qEnd(req, !m);
       renderHistoryIfActive();
       queueRenderHome();
@@ -4522,6 +4700,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }).then(function (res) {
       state.connected = true;
       if (Array.isArray(res.logs)) state.logs = res.logs;
+      scheduleSnapshotSave(); // v35: 저장 성공 데이터 스냅샷 갱신
       cacheDrop('freeze_logs'); // v34: 저장 직후 기록 캐시 즉시 무효화 (다음 기록 진입 시 200건 최신 조회)
       lsDel(LS_PENDING_ID);
 
@@ -4783,6 +4962,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     } else {
       mergeUsageFromSnapshot(state.wh.logs);
     }
+    scheduleSnapshotSave(); // v35: 창고 데이터 스냅샷 갱신
     // v34: 지금 보이는 화면만 다시 그린다 (숨긴 재고·그래프·기록 DOM 재생성 중단)
     renderWhActiveView();
     queueRenderHome();
@@ -4790,7 +4970,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   function loadWhInit(opts) {
     opts = opts || {};
     var skipLogs = !!opts.skipLogs;
-    var req = qBegin('stock');
+    var silent = !!opts.silent;
+    var req = qBegin('stock', silent);
     if (!skipLogs) {
       var c = cachePeek('wh_init');
       if (c) { // v34: 30초 캐시 유효 → 서버 호출 0회, 즉시 렌더
@@ -4800,7 +4981,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         return Promise.resolve(c.data);
       }
     }
-    if (!req.wasLoading) renderStockIfActive();
+    if (!req.wasLoading && !silent) renderStockIfActive();
     var p = skipLogs
       ? apiCall('wh_init', { skipLogs: true })
       : cacheFetch('wh_init', function () { return apiCall('wh_init', {}); });
@@ -4813,36 +4994,40 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }).catch(function (err) {
       if (!isLatestReq(req)) return;
       var m = !!(err && err.code === 'MAINTENANCE');
+      if (silent) { qEnd(req, false); return; } // v35: 스냅샷 표시 중 조용한 갱신 실패는 기존 화면 유지
       qEnd(req, !m);
       renderStockIfActive();
       queueRenderHome();
     });
   }
-  function loadWhLogsAll() {
-    var req = qBegin('logs');
+  function loadWhLogsAll(silent) {
+    var req = qBegin('logs', silent);
     var c = cachePeek('wh_logs');
     if (c) { // v34: 30초 캐시 유효 → 서버 호출 0회, 즉시 렌더 (사용/구매 재진입)
       state.connected = true;
       state.wh.usageLogs = Array.isArray(c.data.logs) ? c.data.logs : [];
       state.wh.usageLoaded = true;
       qEnd(req, false);
+      scheduleSnapshotSave();
       renderWhActiveView();
       queueRenderHome();
       return Promise.resolve(c.data);
     }
-    if (!req.wasLoading) renderWhActiveView();
+    if (!req.wasLoading && !silent) renderWhActiveView();
     return cacheFetch('wh_logs', function () { return apiCall('wh_logs', { limit: 2000 }); }).then(function (res) {
       state.connected = true;
       if (!isLatestReq(req)) return res;
       state.wh.usageLogs = Array.isArray(res.logs) ? res.logs : [];
       state.wh.usageLoaded = true;
       qEnd(req, false);
+      scheduleSnapshotSave();
       renderWhActiveView();
       queueRenderHome();
       return res;
     }).catch(function (err) {
       if (!isLatestReq(req)) return;
       var m = !!(err && err.code === 'MAINTENANCE');
+      if (silent) { qEnd(req, false); return; } // v35: 스냅샷 표시 중 조용한 갱신 실패는 기존 화면 유지
       qEnd(req, !m);
       renderWhActiveView();
       queueRenderHome();
@@ -6850,12 +7035,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       saveDraft();
     });
 
-    // v33: 업데이트 중 잠금 — 초기 실행 즉시 확인 + 켜 둔 사용자 15초 주기 폴링
+    // v35: 업데이트 중 잠금 — 초기 실행 즉시 확인 + 보일 때만 30초 주기(숨김 탭 생략) + 보이는 순간 즉시 확인
     checkMaintStatus();
-    if (maintState.timer) clearInterval(maintState.timer);
-    maintState.timer = setInterval(checkMaintStatus, 15000);
+    startMaintPolling();
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) checkMaintStatus();
+      if (!document.hidden) { checkMaintStatus(); startMaintPolling(); }
     });
 
     tryAutoLogin();
