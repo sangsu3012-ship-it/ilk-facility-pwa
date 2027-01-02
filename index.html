@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v35';
+      var CURRENT_VER = 'ilk-facility-pwa-v36';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -1752,6 +1752,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     line-height: 1.2;
     padding: 0 2px 5px;
   }
+
+  /* v36: Lv.2(data-role=admin) 동파 — 큰 파란 [기록] 서브탭 바를 완전히 숨긴다.
+     바로 아래 작은 '기록' 캡션(.frz-lv2-cap)·일자/점검자·목록·상세 모달은 그대로 두고,
+     Lv.1(worker)·Lv.3(allrounder)의 [점검 | 기록] 서브탭 바는 건드리지 않는다. */
+  body[data-role="admin"] #freezeSubtabs { display: none !important; }
 </style>
 </head>
 <body>
@@ -2909,7 +2914,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   // ==========================================================================
   // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
   // ==========================================================================
-  var APP_VERSION = 'v35';
+  var APP_VERSION = 'v36';
   var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
   var _origFavicon = '';
   function setFaviconMaint(on) {
