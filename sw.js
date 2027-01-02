@@ -1,12 +1,12 @@
 /**
- * ILK 설비·공무 관리 PWA Service Worker (정식 26.01.02.02)
+ * ILK 설비·공무 관리 PWA Service Worker (정식 26.01.02.03)
  *
- *  - CACHE_NAME = 'ilk-facility-pwa-26.01.02.02'
+ *  - CACHE_NAME = 'ilk-facility-pwa-26.01.02.03'
  *  - install 시 HTTP 캐시 무시(cache: 'reload')로 최신 파일만 저장
  *  - activate 시 현재 캐시 이외의 모든 구버전 캐시 자동 삭제
  *  - navigate 및 index.html / manifest.json 은 항상 네트워크 우선
  */
-var CACHE_NAME = 'ilk-facility-pwa-26.01.02.02';
+var CACHE_NAME = 'ilk-facility-pwa-26.01.02.03';
 var SHELL_ASSETS = [
   './',
   './index.html',

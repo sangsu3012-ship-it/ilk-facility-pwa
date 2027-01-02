@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-app-version="26.01.02.02">
+<html lang="ko" data-app-version="26.01.02.03">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-26.01.02.02';
+      var CURRENT_VER = 'ilk-facility-pwa-26.01.02.03';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -43,7 +43,7 @@
 </script>
 <script>
 /* ============================================================================
- * (주)아이엘케이(ILK) 설비·공무 관리 PWA 26.01.02.02 — 서버 주소는 아래에 고정
+ * (주)아이엘케이(ILK) 설비·공무 관리 PWA 26.01.02.03 — 서버 주소는 아래에 고정
  *   예) window.ILK_CONFIG = { supabaseUrl: 'https://abcdefghijklmnop.supabase.co' };
  *   - 서울 프로젝트 URL이 아래에 고정되어 있어 첫 화면에서 따로 입력하지 않습니다.
  *   - 여기에는 Edge Function 주소 또는 Supabase 프로젝트 URL(https://xxxx.supabase.co)을 넣습니다.
@@ -341,10 +341,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     font-size: 16px; font-weight: 600; outline: none; -webkit-appearance: none; appearance: none;
   }
   .input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
-  .inspector-fixed {
-    height: 44px; display: flex; align-items: center; padding: 0 12px; border-radius: var(--radius-sm);
-    background: var(--surface-2); border: 1px solid var(--line); font-size: 15px; font-weight: 700;
-  }
   .btn-sub {
     min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line);
     background: var(--surface); color: var(--text); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center;
@@ -352,7 +348,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   }
   .btn-sub:hover { border-color: var(--line-strong); background: var(--surface-2); }
   .btn-sub:active { background: var(--surface-3); transform: scale(.98); }
-  .btn-now { width: 100%; height: 44px; font-size: 13.5px; }
   .btn-query {
     min-height: 40px; padding: 0 14px; border-radius: 10px; border: none; background: var(--btn-fill); color: #fff;
     font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
@@ -890,6 +885,95 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     min-height: 76px !important;
     padding: 10px 12px !important;
     line-height: 1.45 !important;
+  }
+
+  /* ===== 26.01.02.03: 동파 점검 상단 1줄 3칸 (점검 날짜 · 점검 시간 · 외기 온도, 36px 칼각) ===== */
+  .fz-meta-row {
+    display: grid;
+    grid-template-columns: 1.25fr 1.05fr 0.72fr;
+    gap: 6px;
+    align-items: end;
+    width: 100%;
+    min-width: 0;
+  }
+  .fz-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .fz-col .fz-cap {
+    display: block; height: 14px; line-height: 14px;
+    font-size: 10.5px; font-weight: 700; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .fz-temp-wrap { position: relative; min-width: 0; width: 100%; }
+  #freezeMetaCard input.fz-inp,
+  #freezeMetaCard input.fz-inp[type] {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 8px !important;
+    box-sizing: border-box !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background: var(--surface) !important;
+    color: var(--text) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    line-height: 34px !important;
+    letter-spacing: -.01em;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+  }
+  #freezeMetaCard input.fz-inp:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 2px var(--accent-soft) !important;
+    outline: none !important;
+  }
+  #freezeMetaCard input#checkDate,
+  #freezeMetaCard input#checkTime {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    text-align: left !important;
+    line-height: normal !important;
+    padding: 0 4px 0 6px !important;
+  }
+  #freezeMetaCard input#checkDate::-webkit-date-and-time-value,
+  #freezeMetaCard input#checkTime::-webkit-date-and-time-value {
+    height: 34px !important;
+    min-height: 34px !important;
+    line-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+  }
+  #freezeMetaCard input#checkDate::-webkit-datetime-edit,
+  #freezeMetaCard input#checkTime::-webkit-datetime-edit {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+  #freezeMetaCard input#checkDate::-webkit-calendar-picker-indicator,
+  #freezeMetaCard input#checkTime::-webkit-calendar-picker-indicator {
+    width: 13px; height: 13px; margin: 0 0 0 1px; padding: 0; opacity: .55; flex: 0 0 13px;
+  }
+  #freezeMetaCard .fz-temp-wrap input.fz-inp,
+  #freezeMetaCard .fz-temp-wrap input.fz-inp[type] {
+    padding: 0 19px 0 6px !important;
+  }
+  #freezeMetaCard input#tempInput::-webkit-outer-spin-button,
+  #freezeMetaCard input#tempInput::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    margin: 0 !important;
+  }
+  #freezeMetaCard input#tempInput { -moz-appearance: textfield; appearance: textfield; }
+  .fz-temp-unit {
+    position: absolute; right: 6px; top: 0; height: 36px; line-height: 36px;
+    font-size: 10px; font-weight: 700; color: var(--muted); pointer-events: none;
+    letter-spacing: -.01em;
   }
   .brand-sub {
     white-space: nowrap !important;
@@ -2002,7 +2086,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       </div>
       <div class="spend-detail" id="spendDetail">막대를 누르면 해당 월 상세 금액이 표시됩니다.</div>
     </section>
-    <div class="home-ver" id="homeVerLabel">ILK 관리 · 정식 26.01.02.02</div>
+    <div class="home-ver" id="homeVerLabel">ILK 관리 · 정식 26.01.02.03</div>
   </main>
 
   <!-- ---------- 동파 점검 ---------- -->
@@ -2017,25 +2101,23 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
 
     <div id="fsub-check" class="col-list">
       <section class="card" id="freezeMetaCard">
-        <div class="meta-grid">
-          <div class="field-box">
-            <label class="field-label" for="checkDate">점검 날짜</label>
-            <input class="input" id="checkDate" type="date">
+        <div class="fz-meta-row">
+          <div class="fz-col">
+            <label class="fz-cap" for="checkDate">점검 날짜</label>
+            <input class="fz-inp" id="checkDate" type="date">
           </div>
-          <div class="field-box">
-            <label class="field-label" for="checkTime">점검 시간</label>
-            <input class="input" id="checkTime" type="time">
+          <div class="fz-col">
+            <label class="fz-cap" for="checkTime">점검 시간</label>
+            <input class="fz-inp" id="checkTime" type="time">
+          </div>
+          <div class="fz-col">
+            <label class="fz-cap" for="tempInput">외기 온도</label>
+            <div class="fz-temp-wrap">
+              <input class="fz-inp" id="tempInput" type="number" step="0.5" inputmode="decimal" placeholder="--">
+              <span class="fz-temp-unit" aria-hidden="true">°C</span>
+            </div>
           </div>
         </div>
-        <div class="meta-grid" style="align-items:end;">
-          <div class="field-box">
-            <label class="field-label" for="tempInput">외기 온도 (°C)</label>
-            <input class="input" id="tempInput" type="number" step="0.5" placeholder="-7">
-          </div>
-          <button type="button" class="btn-sub btn-now" id="btnNowDt">지금 날짜·시간</button>
-        </div>
-        <div class="field-label" style="margin-bottom:5px;">점검자</div>
-        <div class="inspector-fixed" id="freezeInspector">-</div>
       </section>
 
       <section class="card">
@@ -2521,7 +2603,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     ocr: { mode: 'in', matched: null, pendingPayload: null, seq: 0, recognitionId: '', submitting: false }
   };
 
-  var draft = { date: '', time: '', temp: '', statuses: {}, notes: {}, timeEdited: false };
+  var draft = { date: '', time: '', temp: '', autoTemp: '', statuses: {}, notes: {}, timeEdited: false };
 
   // ==========================================================================
   // 0-B. v32: 레벨별 독립 UI 상태 (worker=Lv.1 / admin=Lv.2 / allrounder=Lv.3)
@@ -2971,7 +3053,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   // ==========================================================================
   // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
   // ==========================================================================
-  var APP_VERSION = '26.01.02.02';
+  var APP_VERSION = '26.01.02.03';
   var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
   var _origFavicon = '';
   function setFaviconMaint(on) {
@@ -3530,7 +3612,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     }
     // 상단 제목 바로 밑에 이름 + 직책을 작게 표시 (예: 임상수 매니저)
     $('headerSub').textContent = u.displayName || '';
-    $('freezeInspector').textContent = u.displayName;
     renderConnectionPill();
   }
   function renderConnectionPill() {
@@ -3571,6 +3652,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       qSet('freeze', true, false); qSet('stock', true, false); qSet('logs', true, false);
     }
     switchTab('home');
+    refreshFreezeAutoTemp(); // 26.01.02.03: 로그인/진입 시 동파 외기 온도 자동 채우기
     showWelcomeBanner(state.greeting);
     if (!opts.skipLoad) loadAllData();
   }
@@ -3614,6 +3696,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     } else {
       renderFreezeItems();
       updateProgress();
+      refreshFreezeAutoTemp(); // 26.01.02.03: 동파 점검 화면을 열 때 외기 온도 자동 채우기
     }
     if (!noScroll) window.scrollTo(0, 0);
   }
@@ -3936,6 +4019,41 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   }
 
   // ==========================================================================
+  // 26.01.02.03: 동파 점검 > 외기 온도 자동 채우기
+  //   · 홈 화면의 Open-Meteo 횡성 현재 기온(_homeWeatherData · 10분 캐시 · in-flight 공유)을 재사용 → 중복 호출 없음
+  //   · 기준값 draft.autoTemp 를 기억해 두고, 사용자가 직접 다른 숫자로 수정한 값은 덮어쓰지 않는다
+  //   · 날씨 조회 실패 시 빈칸(placeholder "--")으로 조용히 둔다
+  // ==========================================================================
+  function freezeAutoTempStr(tempNum) {
+    return (typeof tempNum === 'number' && isFinite(tempNum)) ? tempNum.toFixed(1) : '';
+  }
+  function applyAutoTempToDraft(tempStr) {
+    var t = String(tempStr === undefined || tempStr === null ? '' : tempStr).trim();
+    if (t === '') return false;
+    var cur = (draft.temp === undefined || draft.temp === null) ? '' : String(draft.temp).trim();
+    var base = (draft.autoTemp === undefined || draft.autoTemp === null) ? '' : String(draft.autoTemp).trim();
+    if (cur !== '' && cur !== base) return false; // 사용자가 직접 수정한 값 보호
+    draft.autoTemp = t;
+    draft.temp = t;
+    var ti = $('tempInput');
+    if (ti) ti.value = t;
+    saveDraft();
+    return true;
+  }
+  function refreshFreezeAutoTemp() {
+    try {
+      if (!state.user || !canWrite()) return;
+      if (_homeWeatherData && typeof _homeWeatherData.temp === 'number') {
+        applyAutoTempToDraft(freezeAutoTempStr(_homeWeatherData.temp));
+        if (Date.now() - _homeWeatherAt < 10 * 60 * 1000) return; // 10분 캐시 유효 → 추가 호출 0
+      }
+      fetchHomeWeather().then(function (w) {
+        if (w && typeof w.temp === 'number') applyAutoTempToDraft(freezeAutoTempStr(w.temp));
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  // ==========================================================================
   // 7. 동파 점검 — 임시저장 · IndexedDB 사진
   // ==========================================================================
   function loadDraft() {
@@ -3948,6 +4066,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
             date: d.date || kstTodayStr(),
             time: d.time || kstNowTimeStr(),
             temp: d.temp !== undefined && d.temp !== null ? String(d.temp) : '',
+            autoTemp: d.autoTemp !== undefined && d.autoTemp !== null ? String(d.autoTemp) : '',
             statuses: (d.statuses && typeof d.statuses === 'object') ? d.statuses : {},
             notes: (d.notes && typeof d.notes === 'object') ? d.notes : {},
             timeEdited: !!d.timeEdited
@@ -3955,7 +4074,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
         }
       } catch (e) {}
     }
-    return { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
+    return { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', autoTemp: '', statuses: {}, notes: {}, timeEdited: false };
   }
   function saveDraft() { lsSet(LS_DRAFT, JSON.stringify(draft)); }
 
@@ -3966,7 +4085,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     try {
       if (!draft) return false;
       var tp = (draft.temp === undefined || draft.temp === null) ? '' : String(draft.temp);
-      if (tp.trim() !== '') return true;
+      var ap = (draft.autoTemp === undefined || draft.autoTemp === null) ? '' : String(draft.autoTemp);
+      // 26.01.02.03: 자동 채운 기온(autoTemp)과 같으면 사용자가 수정한 것이 아님 — 다른 숫자로 바꿨을 때만 미저장 작업
+      if (tp.trim() !== '' && tp.trim() !== ap.trim()) return true;
       var st = draft.statuses || {};
       for (var k in st) { if (Object.prototype.hasOwnProperty.call(st, k) && st[k]) return true; }
       var nt = draft.notes || {};
@@ -3986,7 +4107,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
 
   // v39: 로그아웃 확정 시 동파 점검 임시저장을 완전히 삭제 (localStorage · sessionStorage · IndexedDB 사진 · 메모리)
   function clearFreezeDraft() {
-    draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
+    draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', autoTemp: '', statuses: {}, notes: {}, timeEdited: false };
     state.photos = {};
     state.dateWarned = '';
     try { cancelSnapshotSave(); } catch (e) {}
@@ -4810,7 +4931,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
         recordId: recordId,
         checkDate: checkDate,
         checkTime: checkTime,
-        inspector: state.user.displayName,
+        inspector: state.user.displayName || state.user.name || state.user.empNo || '',
         temp: draft.temp,
         entries: entries
       });
@@ -4826,7 +4947,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       showToast(msg, 3200);
 
       state.dateWarned = '';
-      draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
+      draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', autoTemp: '', statuses: {}, notes: {}, timeEdited: false };
       state.photos = {};
       idbClearPhotos();
       saveDraft();
@@ -4837,6 +4958,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       updateProgress();
       renderHistoryIfActive();
       queueRenderHome();
+      refreshFreezeAutoTemp(); // 26.01.02.03: 저장 후에도 현재 기온 자동 채움
     }).catch(function (err) {
       showSaveRetry(err.message);
       showToast('저장 실패: ' + err.message, 4500);
@@ -6775,17 +6897,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       lsDel(LS_PENDING_ID);
       saveDraft();
     };
-    $('btnNowDt').onclick = function () {
-      draft.date = kstTodayStr();
-      draft.time = kstNowTimeStr();
-      draft.timeEdited = false; // v39: 자동 기본값(오늘/현재 시간)으로 되돌림
-      state.dateWarned = '';
-      $('checkDate').value = draft.date;
-      $('checkTime').value = draft.time;
-      lsDel(LS_PENDING_ID);
-      saveDraft();
-      showToast('현재 날짜·시간으로 채웠습니다');
-    };
     $('tempInput').oninput = function () {
       draft.temp = this.value;
       lsDel(LS_PENDING_ID);
@@ -6805,7 +6916,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     $('btnClearDraft').onclick = function () {
       openConfirm('오늘 선택 비우기', '아직 저장하지 않은 체크·메모·첨부 사진을 모두 비울까요?', '비우기', true, function () {
         state.dateWarned = '';
-        draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
+        draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', autoTemp: '', statuses: {}, notes: {}, timeEdited: false };
         state.photos = {};
         idbClearPhotos();
         lsDel(LS_PENDING_ID);
@@ -6816,6 +6927,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
         renderFreezeItems();
         updateProgress();
         showToast('오늘 선택을 비웠습니다.');
+        refreshFreezeAutoTemp(); // 26.01.02.03: 비운 뒤에도 현재 기온 자동 채움
       });
     };
     $('btnSaveFreeze').onclick = submitFreezeCheck;
@@ -7116,12 +7228,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     document.addEventListener('visibilitychange', function () {
       if (document.hidden) return;
       if (!state.user) return;
-      if (draft.temp || Object.keys(draft.statuses).length || Object.keys(draft.notes).length || Object.keys(state.photos).length) return;
+      var vt = (draft.temp === undefined || draft.temp === null) ? '' : String(draft.temp).trim();
+      var va = (draft.autoTemp === undefined || draft.autoTemp === null) ? '' : String(draft.autoTemp).trim();
+      if ((vt !== '' && vt !== va) || Object.keys(draft.statuses).length || Object.keys(draft.notes).length || Object.keys(state.photos).length) return;
       draft.date = kstTodayStr();
       draft.time = kstNowTimeStr();
       $('checkDate').value = draft.date;
       $('checkTime').value = draft.time;
       saveDraft();
+      refreshFreezeAutoTemp();
     });
 
     // v35: 업데이트 중 잠금 — 초기 실행 즉시 확인 + 보일 때만 30초 주기(숨김 탭 생략) + 보이는 순간 즉시 확인
