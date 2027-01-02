@@ -1,12 +1,12 @@
 /**
- * ILK 설비·공무 관리 PWA Service Worker (v36 — Lv.2 동파 파란 기록 서브탭 버튼 제거)
+ * ILK 설비·공무 관리 PWA Service Worker (v37 — 동파 일자·점검자 칼각 통일 · 창고 월 달력 선택)
  *
- *  - CACHE_NAME = 'ilk-facility-pwa-v36'
+ *  - CACHE_NAME = 'ilk-facility-pwa-v37'
  *  - install 시 HTTP 캐시 무시(cache: 'reload')로 최신 파일만 저장
- *  - activate 시 v36 이외의 모든 구버전 캐시(v1~v35) 자동 삭제
+ *  - activate 시 v37 이외의 모든 구버전 캐시(v1~v36) 자동 삭제
  *  - navigate 및 index.html / manifest.json 은 항상 네트워크 우선
  */
-var CACHE_NAME = 'ilk-facility-pwa-v36';
+var CACHE_NAME = 'ilk-facility-pwa-v37';
 var SHELL_ASSETS = [
   './',
   './index.html',

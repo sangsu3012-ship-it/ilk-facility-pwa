@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v36';
+      var CURRENT_VER = 'ilk-facility-pwa-v37';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -851,7 +851,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
   @media (max-width: 520px) {
-    .spend-bars, .spend-labels { min-width: 390px; }
+    /* v37: 360px 홈 '월별 구매 금액' — 1월~12월 라벨이 우측에서 잘리지 않게 12열을 화면 폭에 맞춰 축소 */
+    .spend-bars, .spend-labels { min-width: 0; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 3px; padding-left: 0; padding-right: 0; }
+    .spend-lbl { font-size: 10px; letter-spacing: -.02em; white-space: nowrap; }
   }
 
   /* iOS Safari / standalone PWA input vertical-alignment & date/time fix */
@@ -1671,9 +1673,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   /* 창고 사용·구매·이력 1줄: [월][품번·업체][삭제][엑셀] */
   #wsub-log { gap: 6px; }
   .wh-log-card { padding: 8px 10px 0 !important; overflow: hidden; }
-  .wh-oneline { display: grid; grid-template-columns: 88px minmax(0,1fr) auto auto; gap: 4px; align-items: center; margin-bottom: 6px; }
-  .wh-oneline.no-del { grid-template-columns: 88px minmax(0,1fr) auto; }
-  .wh-oneline.no-sel { grid-template-columns: 88px minmax(0,1fr); }
+  .wh-oneline { display: grid; grid-template-columns: 96px minmax(0,1fr) auto auto; gap: 4px; align-items: center; margin-bottom: 6px; }
+  .wh-oneline.no-del { grid-template-columns: 96px minmax(0,1fr) auto; }
+  .wh-oneline.no-sel { grid-template-columns: 96px minmax(0,1fr); }
   .wh-oneline .sel, .wh-oneline .inp { width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font-size: 12px !important; padding: 0 6px; min-width: 0; font-weight: 700; }
   .wh-oneline .btn-del, .wh-oneline .btn-xls { height: 34px; font-size: 11px; padding: 0 8px; }
   .wh-log-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 2px 6px; font-size: 11.5px; font-weight: 800; color: var(--text); border-bottom: 1px solid var(--line); }
@@ -1718,9 +1720,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     .frz-oneline.no-del { grid-template-columns: minmax(0,1fr) minmax(0,.85fr) auto; }
     .frz-oneline.no-sel { grid-template-columns: minmax(0,1fr) minmax(0,.85fr); }
     .frz-oneline .btn-del, .frz-oneline .btn-xls { padding: 0 7px; font-size: 10.5px; }
-    .wh-oneline { grid-template-columns: 80px minmax(0,1fr) auto auto; }
-    .wh-oneline.no-del { grid-template-columns: 80px minmax(0,1fr) auto; }
-    .wh-oneline.no-sel { grid-template-columns: 80px minmax(0,1fr); }
+    .wh-oneline { grid-template-columns: 96px minmax(0,1fr) auto auto; }
+    .wh-oneline.no-del { grid-template-columns: 96px minmax(0,1fr) auto; }
+    .wh-oneline.no-sel { grid-template-columns: 96px minmax(0,1fr); }
     .wh-oneline .btn-del, .wh-oneline .btn-xls { padding: 0 7px; font-size: 10.5px; }
     /* v33: 재고 탭 엑셀은 체크 1건 이상일 때만 등장 → 숨김 시 검색란이 전체 폭 */
     .sticky-wh-bar { grid-template-columns: minmax(0,1.15fr) minmax(0,.9fr) auto auto; grid-template-areas: "whcat whven whocr whadd" "whsearch whsearch whsearch whexcel"; }
@@ -1757,6 +1759,119 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
      바로 아래 작은 '기록' 캡션(.frz-lv2-cap)·일자/점검자·목록·상세 모달은 그대로 두고,
      Lv.1(worker)·Lv.3(allrounder)의 [점검 | 기록] 서브탭 바는 건드리지 않는다. */
   body[data-role="admin"] #freezeSubtabs { display: none !important; }
+
+  /* =========================================================================
+     v37: ① 동파 > 기록 [일자] [점검자] — iOS Safari date/select 기본 모양 차이 제거
+          높이 36px · 라운드 8px · 12px/700 · #0f172a · 테두리 #cbd5e1 칼각 통일
+          ② 창고 > 사용·구매 [월] — input[type=month] 달력 선택(빈 값 '' = 전체) + × 해제
+     ========================================================================= */
+  .frz-oneline #frzDateWrap { position: relative; width: 100%; min-width: 0; height: 36px; display: block; }
+  .frz-oneline #frzDate,
+  .frz-oneline #frzInspectorSel,
+  .wh-oneline #whLogMonth,
+  .wh-oneline #whLogSearch {
+    display: block !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    max-height: 36px !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    line-height: 34px !important;
+    font-family: inherit !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 8px !important;
+    background-color: #fff !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    text-align: left !important;
+    box-shadow: none !important;
+  }
+  /* 동파 일자: iOS 내부 date 값/조각 높이(44px) 제거 */
+  .frz-oneline #frzDate::-webkit-date-and-time-value {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 34px !important;
+    min-height: 0 !important;
+    max-height: 34px !important;
+    line-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  .frz-oneline #frzDate::-webkit-datetime-edit {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 34px !important;
+    max-height: 34px !important;
+    line-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .frz-oneline #frzDateWrap.has-date #frzDate { padding-right: 26px !important; }
+  .frz-oneline #frzDateWrap.empty #frzDate,
+  .frz-oneline #frzDateWrap.empty #frzDate::-webkit-datetime-edit { color: transparent !important; }
+  .frz-oneline .fake-date-lbl {
+    left: 11px; right: auto; top: 50%; transform: translateY(-50%);
+    font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1; white-space: nowrap;
+  }
+  /* 점검자 select: iOS 기본 화살표 제거 후 일자와 같은 규격 + 깔끔한 SVG 화살표 */
+  .frz-oneline #frzInspectorSel {
+    padding: 0 10px !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.2 4.2 6 8l3.8-3.8' fill='none' stroke='%23334155' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+    background-repeat: no-repeat !important;
+    background-position: right 9px center !important;
+    background-size: 12px 12px !important;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .frz-oneline .btn-del, .frz-oneline .btn-xls { height: 36px; }
+
+  /* 창고 사용·구매 월 달력 선택기 */
+  .wh-oneline #whLogMonthWrap { position: relative; width: 100%; min-width: 0; height: 36px; display: block; }
+  .wh-oneline #whLogMonthWrap.has-val #whLogMonth { padding-right: 24px !important; }
+  .wh-oneline #whLogMonthWrap.empty #whLogMonth,
+  .wh-oneline #whLogMonthWrap.empty #whLogMonth::-webkit-datetime-edit,
+  .wh-oneline #whLogMonthWrap.empty #whLogMonth::-webkit-datetime-edit-fields-wrapper { color: transparent !important; }
+  .wh-oneline #whLogMonth::-webkit-date-and-time-value {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    height: 34px !important;
+    min-height: 0 !important;
+    max-height: 34px !important;
+    line-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    text-align: left !important;
+  }
+  .wh-oneline #whLogMonth::-webkit-datetime-edit {
+    display: inline-flex !important;
+    align-items: center !important;
+    height: 34px !important;
+    max-height: 34px !important;
+    line-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  .month-pick-lbl {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%); pointer-events: none;
+    font-size: 12px; font-weight: 700; color: #0f172a; line-height: 1; display: none; white-space: nowrap;
+  }
+  .wh-oneline #whLogMonthWrap.empty .month-pick-lbl { display: block; }
+  .month-pick-clear {
+    position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: #eef2f7; color: var(--muted);
+    font-size: 10px; font-weight: 800; cursor: pointer; line-height: 1;
+  }
+  .wh-oneline .btn-del, .wh-oneline .btn-xls { height: 36px; }
 </style>
 </head>
 <body>
@@ -2055,7 +2170,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     <div id="wsub-log" class="col-list hidden">
       <section class="card wh-log-card">
         <div class="wh-oneline no-sel" id="whLogOneline">
-          <select class="sel" id="whLogMonthSel" aria-label="월 선택"></select>
+          <div class="month-pick-wrap empty" id="whLogMonthWrap">
+            <input id="whLogMonth" type="month" aria-label="월 선택 (비우면 전체)">
+            <span class="month-pick-lbl">월 (전체)</span>
+            <button type="button" class="month-pick-clear hidden" id="btnWhLogMonthClear" aria-label="월 선택 해제 (전체)" title="전체 보기">✕</button>
+          </div>
           <input type="search" class="inp" id="whLogSearch" placeholder="품번 · 업체" aria-label="품번·업체 검색">
           <button type="button" class="btn-del hidden" id="btnWhLogDelete">삭제</button>
           <button type="button" class="btn-xls hidden" id="btnWhLogExcel">엑셀</button>
@@ -2491,7 +2610,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       whVendor: '전체',
       whSearch: '',
       whSelected: {},
-      whLogMonth: 'ALL',
+      whLogMonth: '',              // v37: '' = 전체, 'YYYY-MM' = 선택한 달
       whLogSearch: '',
       whLogSel: { use: {}, buy: {} },
       usageMonth: '',
@@ -2523,7 +2642,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     if (!u.whLogSel || typeof u.whLogSel !== 'object') u.whLogSel = { use: {}, buy: {} };
     if (!u.whLogSel.use || typeof u.whLogSel.use !== 'object') u.whLogSel.use = {};
     if (!u.whLogSel.buy || typeof u.whLogSel.buy !== 'object') u.whLogSel.buy = {};
-    if (typeof u.whLogMonth !== 'string' || !u.whLogMonth) u.whLogMonth = 'ALL';
+    if (typeof u.whLogMonth !== 'string') u.whLogMonth = '';
+    if (u.whLogMonth === 'ALL') u.whLogMonth = '';
+    if (u.whLogMonth && !/^\d{4}-\d{2}$/.test(u.whLogMonth)) u.whLogMonth = '';
     if (typeof u.whLogSearch !== 'string') u.whLogSearch = '';
     if (u.whSub === 'logs' || (u.whSub !== 'stock' && u.whSub !== 'use' && u.whSub !== 'buy')) u.whSub = 'stock'; // v34: '이력' 제거 → 재고 폴백
     if (u.tab !== 'home' && u.tab !== 'freeze' && u.tab !== 'wh' && u.tab !== 'admin') u.tab = 'home';
@@ -2914,7 +3035,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   // ==========================================================================
   // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
   // ==========================================================================
-  var APP_VERSION = 'v36';
+  var APP_VERSION = 'v37';
   var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
   var _origFavicon = '';
   function setFaviconMaint(on) {
@@ -5179,27 +5300,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       if (Object.prototype.hasOwnProperty.call(selMap, k) && !valid[k]) delete selMap[k];
     }
 
-    // 월 목록
-    var monthSeen = {}, months = [];
-    for (var m = 0; m < all.length; m++) {
-      var ym = logDisplayDate(all[m]).slice(0, 7);
-      if (ym && !monthSeen[ym]) { monthSeen[ym] = true; months.push(ym); }
-    }
-    months.sort(function (a, b) { return b.localeCompare(a); });
-    if (u.whLogMonth !== 'ALL' && !monthSeen[u.whLogMonth]) u.whLogMonth = 'ALL';
-    var mSel = $('whLogMonthSel');
-    if (mSel) {
-      mSel.innerHTML = '';
-      var opAll = document.createElement('option');
-      opAll.value = 'ALL'; opAll.textContent = '전체 월';
-      mSel.appendChild(opAll);
-      for (var mo = 0; mo < months.length; mo++) {
-        var op = document.createElement('option');
-        op.value = months[mo]; op.textContent = months[mo];
-        mSel.appendChild(op);
-      }
-      mSel.value = u.whLogMonth || 'ALL';
-    }
+    // v37: 월 달력 선택기 (빈 값 '' = 전체) — 값/라벨/× 해제 버튼 동기화
+    if (u.whLogMonth === 'ALL') u.whLogMonth = '';
+    if (u.whLogMonth && !/^\d{4}-\d{2}$/.test(u.whLogMonth)) u.whLogMonth = '';
+    var mInp = $('whLogMonth');
+    var mWrap = $('whLogMonthWrap');
+    var mClr = $('btnWhLogMonthClear');
+    if (mInp && mInp.value !== (u.whLogMonth || '')) mInp.value = u.whLogMonth || '';
+    if (mWrap) { mWrap.classList.toggle('empty', !u.whLogMonth); mWrap.classList.toggle('has-val', !!u.whLogMonth); }
+    if (mClr) mClr.classList.toggle('hidden', !u.whLogMonth);
     var sInp = $('whLogSearch');
     if (sInp && document.activeElement !== sInp && sInp.value !== (u.whLogSearch || '')) sInp.value = u.whLogSearch || '';
 
@@ -5208,7 +5317,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     for (var r = 0; r < all.length; r++) {
       var lg = all[r];
       var d = logDisplayDate(lg);
-      if (u.whLogMonth !== 'ALL' && d.slice(0, 7) !== u.whLogMonth) continue;
+      if (u.whLogMonth && d.slice(0, 7) !== u.whLogMonth) continue;
       if (q) {
         var hay = normCode([lg.vendor, lg.partNo, lg.worker, lg.memo, lg.action, lg.purchaseDate, d].join(' '));
         if (hay.indexOf(q) === -1) continue;
@@ -6820,9 +6929,24 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     $('btnWhOpenAdd').onclick = openAddModal;
     $('btnWhStockExport').onclick = exportWhSelectedXlsx;
     // v33: 창고 사용·구매·이력 — 월 선택 즉시 자동 조회 · 검색 250ms 디바운스
-    $('whLogMonthSel').onchange = function () {
+    $('whLogMonth').onchange = function () {
       // v34: 월은 이미 받아 둔 전체 이력(최대 2000건) 안의 클라이언트 필터 → 서버 재조회·2중 렌더 없이 1회만 렌더
-      uiState().whLogMonth = this.value || 'ALL';
+      // v37: 달력(연·월) 선택 — 빈 값 '' = 전체
+      var mv = this.value || '';
+      if (!/^\d{4}-\d{2}$/.test(mv)) mv = '';
+      uiState().whLogMonth = mv;
+      var mw = $('whLogMonthWrap');
+      if (mw) { mw.classList.toggle('empty', !mv); mw.classList.toggle('has-val', !!mv); }
+      var mc = $('btnWhLogMonthClear');
+      if (mc) mc.classList.toggle('hidden', !mv);
+      renderLogTab();
+    };
+    $('btnWhLogMonthClear').onclick = function () {
+      uiState().whLogMonth = '';
+      $('whLogMonth').value = '';
+      var mw = $('whLogMonthWrap');
+      if (mw) { mw.classList.add('empty'); mw.classList.remove('has-val'); }
+      this.classList.add('hidden');
       renderLogTab();
     };
     $('whLogSearch').oninput = function () {
