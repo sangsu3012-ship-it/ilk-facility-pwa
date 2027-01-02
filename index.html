@@ -1818,7 +1818,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     </div>
   </header>
   <div id="welcomeBanner" class="welcome-banner hidden" role="status"></div>
-  <div id="adminReadOnlyBanner" class="ro-banner hidden">🔒 확인 전용 (읽기) · 조회와 엑셀(CSV) 다운로드만 가능합니다</div>
+  <div id="adminReadOnlyBanner" class="ro-banner hidden">🔒 확인 전용 (읽기) · 조회와 엑셀 다운로드만 가능합니다</div>
 
   <!-- ---------- 홈 ---------- -->
   <main id="tab-home" class="page">
@@ -2727,6 +2727,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
           return;
         }
         hideMaintOverlay();
+        // 업데이트 중 잠겨 있던 동안 받은 데이터가 비어 있을 수 있으므로 해제 직후 최신 데이터를 다시 불러온다
+        if (state.user) loadAllData();
         return;
       }
       if (ver && ver !== APP_VERSION && ssGet('ilk_reload_ver', '') !== ver) {
@@ -4606,7 +4608,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         var sb = buckets[spendState.activeMonth - 1];
         detEl.innerHTML = '<span>' + y + '년 ' + sb.m + '월 구매 금액</span><span style="color:#1d4ed8;">' + fmtWon(sb.amt) + '원 · 입고 ' + sb.qty + '개 (' + sb.count + '건)</span>';
       } else if (yearTotal === 0 && list.length > 0) {
-        detEl.innerHTML = '<span>' + y + '년 구매 기록이 없습니다.</span><span style="color:var(--muted);">다른 연도를 선택해 보세요</span>';
+        detEl.innerHTML = '<span>' + y + '년 구매 금액 0원</span><span style="color:var(--muted);">창고 입고 시 자동 집계</span>';
       } else if (yearTotal === 0) {
         detEl.innerHTML = '<span>' + y + '년 구매 기록이 아직 없습니다.</span><span style="color:var(--muted);">창고 입고 시 자동 집계</span>';
       } else {
