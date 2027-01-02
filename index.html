@@ -3501,6 +3501,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       if (nm && !seen[nm]) { seen[nm] = true; insp.push(nm); }
     }
     if (u.frzInspector !== '전체' && insp.indexOf(u.frzInspector) === -1) u.frzInspector = '전체';
+    // 삭제 등으로 조회 중이던 점검자가 사라지면 적용된 필터도 '전체'로 되돌린다
+    if (u.frzAppliedInspector !== '전체' && insp.indexOf(u.frzAppliedInspector) === -1) u.frzAppliedInspector = '전체';
     var insEl = $('frzInspectorSel');
     if (insEl) {
       insEl.innerHTML = '';
