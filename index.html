@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-app-version="26.01.02.01">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v39';
+      var CURRENT_VER = 'ilk-facility-pwa-26.01.02.01';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -43,7 +43,7 @@
 </script>
 <script>
 /* ============================================================================
- * (주)아이엘케이(ILK) 설비·공무 관리 PWA v7 — 선택: 서버 주소를 여기에 바로 박아 넣기
+ * (주)아이엘케이(ILK) 설비·공무 관리 PWA 26.01.02.01 — 선택: 서버 주소를 여기에 바로 박아 넣기
  *   예) window.ILK_CONFIG = { supabaseUrl: 'https://abcdefghijklmnop.supabase.co' };
  *   - 비워 두면 첫 화면의 [⚙️ 서버 주소 설정]에서 한 번만 입력하면 됩니다(휴대폰에 저장).
  *   - 여기에는 Edge Function 주소 또는 Supabase 프로젝트 URL(https://xxxx.supabase.co)을 넣습니다.
@@ -148,6 +148,12 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     padding: 2px 6px 4px;
   }
   .auth-brand-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: -.01em; }
+  .auth-ver {
+    display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 11px;
+    border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+    font-size: 11px; font-weight: 800; letter-spacing: .01em;
+  }
+  .auth-ver .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
   .auth-divider { display: none; }
   .auth-side { display: flex; flex-direction: column; gap: 0; min-width: 0; }
   .auth-pane { display: flex; flex-direction: column; gap: 11px; }
@@ -180,6 +186,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   .auth-foot .btn-link { min-height: 34px; font-size: 12px; color: var(--muted); text-decoration: none; font-weight: 700; }
   .auth-foot .btn-link:hover { color: var(--accent); text-decoration: underline; }
   .auth-foot-sep { color: var(--subtle); font-size: 12px; }
+  .home-ver { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--subtle); letter-spacing: .01em; padding: 10px 0 4px; }
   .login-msg { text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.4; }
   .login-msg:empty { display: none; }
   .login-msg.bad { color: var(--danger); }
@@ -1842,6 +1849,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     <div class="auth-brand">
       <div class="auth-logo">ILK</div>
       <div class="auth-brand-sub">(주)아이엘케이 설비·공무 관리</div>
+      <div class="auth-ver" id="authVersion"><span class="dot" aria-hidden="true"></span>정식 출시 · 26.01.02.01</div>
     </div>
     <div class="auth-divider" aria-hidden="true"></div>
     <div class="auth-side">
@@ -2006,6 +2014,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       </div>
       <div class="spend-detail" id="spendDetail">막대를 누르면 해당 월 상세 금액이 표시됩니다.</div>
     </section>
+    <div class="home-ver" id="homeVerLabel">ILK 관리 · 정식 26.01.02.01</div>
   </main>
 
   <!-- ---------- 동파 점검 ---------- -->
@@ -2992,7 +3001,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   // ==========================================================================
   // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
   // ==========================================================================
-  var APP_VERSION = 'v39';
+  var APP_VERSION = '26.01.02.01';
   var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
   var _origFavicon = '';
   function setFaviconMaint(on) {
