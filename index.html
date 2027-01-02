@@ -3018,6 +3018,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   function usageMonths(outRows) {
     var curYm = kstTodayStr().slice(0, 7);
     var seen = {}, months = [curYm];
+    seen[curYm] = true;
     for (var i = 0; i < outRows.length; i++) {
       if (outRows[i].ym && !seen[outRows[i].ym]) { seen[outRows[i].ym] = true; months.push(outRows[i].ym); }
     }
