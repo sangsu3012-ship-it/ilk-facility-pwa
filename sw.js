@@ -1,12 +1,12 @@
 /**
- * ILK 설비·공무 관리 PWA Service Worker (v32 — 레벨별 화면 분리·일자형 슬림 목록·동파 기록 개편·소프트 삭제)
+ * ILK 설비·공무 관리 PWA Service Worker (v33 — 자동 조회·한줄 배치·창고 사용/구매/이력 소프트 삭제·업데이트 잠금)
  *
- *  - CACHE_NAME = 'ilk-facility-pwa-v32'
+ *  - CACHE_NAME = 'ilk-facility-pwa-v33'
  *  - install 시 HTTP 캐시 무시(cache: 'reload')로 최신 파일만 저장
- *  - activate 시 v32 이외의 모든 구버전 캐시(v1~v31) 자동 삭제
+ *  - activate 시 v33 이외의 모든 구버전 캐시(v1~v32) 자동 삭제
  *  - navigate 및 index.html / manifest.json 은 항상 네트워크 우선
  */
-var CACHE_NAME = 'ilk-facility-pwa-v32';
+var CACHE_NAME = 'ilk-facility-pwa-v33';
 var SHELL_ASSETS = [
   './',
   './index.html',
@@ -50,8 +50,8 @@ self.addEventListener('fetch', function (event) {
   if (req.method !== 'GET') return;
   var url = req.url || '';
 
-  // Supabase API / Storage / 날씨 API는 절대 캐시하지 않음
-  if (url.indexOf('supabase.co') !== -1 || url.indexOf('/functions/v1/') !== -1 || url.indexOf('open-meteo.com') !== -1) {
+  // Supabase API / Storage / 날씨 API / 업데이트 상태(status.json)는 절대 캐시하지 않음
+  if (url.indexOf('supabase.co') !== -1 || url.indexOf('/functions/v1/') !== -1 || url.indexOf('open-meteo.com') !== -1 || url.indexOf('status.json') !== -1) {
     return;
   }
 

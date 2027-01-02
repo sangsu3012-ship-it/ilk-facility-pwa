@@ -9,13 +9,13 @@
 <meta name="apple-mobile-web-app-title" content="ILK 관리">
 <link rel="manifest" href="./manifest.json">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
-<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="icon" id="faviconLink" type="image/png" href="./icon-192.png">
 <title>ILK 관리</title>
 <script>
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v32';
+      var CURRENT_VER = 'ilk-facility-pwa-v33';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -1609,6 +1609,125 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   .wh-card.wh-clickable { cursor: pointer; }
   .wh-card.wh-clickable:hover { border-color: var(--line-strong); }
   .wh-card.wh-clickable:active { background: var(--surface-2); }
+
+  /* =========================================================================
+     v33: 자동 조회 · 1줄 배치 · 업데이트 잠금
+     ========================================================================= */
+  @keyframes ilkspin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 14px; height: 14px; border: 2px solid #bfdbfe; border-top-color: #1d4ed8;
+    border-radius: 50%; display: inline-block; animation: ilkspin .75s linear infinite;
+    vertical-align: middle; flex: 0 0 auto;
+  }
+  .spinner.lg { width: 38px; height: 38px; border: 3.5px solid rgba(255,255,255,.25); border-top-color: #fff; margin: 0 auto 14px; display: block; }
+  .flat-loading {
+    display: flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 14px 6px; text-align: center; color: var(--accent); background: var(--accent-soft);
+    font-size: 12px; font-weight: 800; border-radius: 8px;
+  }
+  .flat-err {
+    padding: 14px 6px; text-align: center; color: var(--danger); background: var(--danger-soft);
+    font-size: 12px; font-weight: 800; border-radius: 8px;
+  }
+  .live-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block;
+    flex: 0 0 7px; margin-right: 4px; box-shadow: 0 0 0 2px rgba(22,163,74,.18);
+    animation: ilklive 1.6s ease-in-out infinite;
+  }
+  @keyframes ilklive { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.82); } }
+  .tri-title-live { display: inline-flex; align-items: center; min-width: 0; }
+
+  /* 동파 > 기록 1줄: [일자][점검자][삭제][엑셀] */
+  .frz-list-card { padding: 8px 0 0 !important; overflow: hidden; }
+  .frz-oneline { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto auto; gap: 4px; align-items: center; padding: 0 10px 6px; }
+  .frz-oneline.no-del { grid-template-columns: minmax(0,1fr) minmax(0,1fr) auto; }
+  .frz-oneline.no-sel { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
+  .frz-oneline .sel { height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font-size: 11.5px !important; padding: 0 6px; min-width: 0; width: 100%; font-weight: 700; }
+  .frz-oneline .btn-del, .frz-oneline .btn-xls { height: 34px; font-size: 11px; padding: 0 8px; }
+  .frz-list-head { padding-left: 10px !important; padding-right: 10px !important; }
+  #historyList .frz-item { padding: 6px 10px; }
+
+  .fake-date-wrap { position: relative; width: 100%; min-width: 0; }
+  .fake-date-wrap input[type="date"] {
+    width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    padding: 0 6px; font-size: 11.5px !important; color: var(--text); min-width: 0; font-weight: 700;
+  }
+  .fake-date-wrap.has-date input[type="date"] { padding-right: 26px; }
+  .fake-date-wrap.empty input[type="date"] { color: transparent; }
+  .fake-date-wrap.empty input[type="date"]::-webkit-datetime-edit { color: transparent; }
+  .fake-date-lbl { position: absolute; left: 9px; top: 50%; transform: translateY(-50%); pointer-events: none; font-size: 11.5px; color: var(--muted); font-weight: 700; display: none; }
+  .fake-date-wrap.empty .fake-date-lbl { display: block; }
+  .fake-date-wrap .frz-date-clear { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 22px; height: 22px; border: 0; border-radius: 6px; background: #eef2f7; color: var(--muted); font-size: 10px; font-weight: 800; cursor: pointer; line-height: 1; }
+  .btn-xls {
+    height: 34px; border: 1px solid #bfdbfe; border-radius: 8px; background: var(--accent-soft);
+    color: var(--accent); font-size: 11.5px; font-weight: 800; padding: 0 9px; cursor: pointer; white-space: nowrap;
+  }
+  .btn-del {
+    height: 34px; border: 1px solid #fecaca; border-radius: 8px; background: var(--danger-soft);
+    color: var(--danger); font-size: 11.5px; font-weight: 800; padding: 0 9px; cursor: pointer; white-space: nowrap;
+  }
+  .btn-xls:active, .btn-del:active { transform: scale(.97); }
+
+  /* 창고 사용·구매·이력 1줄: [월][품번·업체][삭제][엑셀] */
+  #wsub-log { gap: 6px; }
+  .wh-log-card { padding: 8px 10px 0 !important; overflow: hidden; }
+  .wh-oneline { display: grid; grid-template-columns: 88px minmax(0,1fr) auto auto; gap: 4px; align-items: center; margin-bottom: 6px; }
+  .wh-oneline.no-del { grid-template-columns: 88px minmax(0,1fr) auto; }
+  .wh-oneline.no-sel { grid-template-columns: 88px minmax(0,1fr); }
+  .wh-oneline .sel, .wh-oneline .inp { width: 100%; height: 34px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--text); font-size: 12px !important; padding: 0 6px; min-width: 0; font-weight: 700; }
+  .wh-oneline .btn-del, .wh-oneline .btn-xls { height: 34px; font-size: 11px; padding: 0 8px; }
+  .wh-log-summary { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 2px 6px; font-size: 11.5px; font-weight: 800; color: var(--text); border-bottom: 1px solid var(--line); }
+  .wh-log-summary .muted { color: var(--muted); font-weight: 700; font-size: 11px; }
+  .v33-tbl-head, .v33-tbl-item { display: grid; grid-template-columns: 28px minmax(0,1fr) auto; align-items: center; gap: 6px; padding: 0 2px; }
+  .v33-tbl-head { min-height: 28px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .v33-tbl-item { min-height: 34px; padding: 5px 2px; border-bottom: 1px solid var(--line); background: #fff; }
+  .v33-tbl-item.selected { background: #eff6ff; }
+  .v33-tbl-head .cb-wrap, .v33-tbl-item .cb-wrap { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; cursor: pointer; }
+  .v33-tbl-head input[type="checkbox"], .v33-tbl-item input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; cursor: pointer; }
+  .v33-item-main { min-width: 0; overflow-wrap: anywhere; font-size: 11.5px; line-height: 1.25; font-weight: 700; }
+  .v33-item-sub { font-size: 10px; color: var(--muted); margin-top: 1px; font-weight: 600; overflow-wrap: anywhere; }
+  .v33-item-val { text-align: right; font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .v33-item-val.in { color: #1d4ed8; }
+  .v33-item-val.out { color: var(--danger); }
+  .v33-item-val.muted { color: var(--muted); }
+  #wsub-log .flat-loading, #wsub-log .flat-err { margin: 8px 0; }
+  #wsub-log .flat-empty { border-bottom: 0; }
+  .l-badge { display: inline-flex; align-items: center; justify-content: center; height: 17px; padding: 0 4px; border-radius: 5px; font-size: 9.5px; font-weight: 800; white-space: nowrap; vertical-align: middle; }
+  .l-badge.in { background: #eff6ff; color: #1d4ed8; }
+  .l-badge.out { background: #fef2f2; color: #dc2626; }
+  .l-badge.reg { background: #f0fdf4; color: #166534; }
+
+  /* 업데이트 중 전면 잠금 (닫기 버튼 없음) */
+  .maint-overlay {
+    position: fixed; inset: 0; z-index: 9999; background: rgba(15,23,42,.94); color: #fff;
+    display: flex; align-items: center; justify-content: center; padding: 22px;
+  }
+  .maint-box { width: 100%; max-width: 320px; text-align: center; }
+  .maint-title { font-size: 18px; font-weight: 800; line-height: 1.4; margin-top: 2px; }
+  .maint-sub { font-size: 14px; font-weight: 600; color: #cbd5e1; line-height: 1.45; margin-top: 6px; }
+
+  /* 360px: 홈 창고현황 그래프는 도넛 옆에 항목명·수치 (겹침·잘림 0) */
+  @media (max-width: 899px) {
+    body.app-mode .chart-wrap { flex-direction: row !important; align-items: center !important; gap: 10px !important; }
+    body.app-mode .donut-svg { width: 74px !important; height: 74px !important; flex: 0 0 74px !important; }
+    .chart-legend { gap: 4px !important; }
+    .chart-leg-row { font-size: 11px !important; gap: 4px !important; white-space: nowrap; }
+    .chart-leg-left { white-space: nowrap; min-width: 0; }
+    .chart-leg-val { font-size: 11px !important; }
+    .frz-oneline { grid-template-columns: minmax(0,1fr) minmax(0,.85fr) auto auto; }
+    .frz-oneline.no-del { grid-template-columns: minmax(0,1fr) minmax(0,.85fr) auto; }
+    .frz-oneline.no-sel { grid-template-columns: minmax(0,1fr) minmax(0,.85fr); }
+    .frz-oneline .btn-del, .frz-oneline .btn-xls { padding: 0 7px; font-size: 10.5px; }
+    .wh-oneline { grid-template-columns: 80px minmax(0,1fr) auto auto; }
+    .wh-oneline.no-del { grid-template-columns: 80px minmax(0,1fr) auto; }
+    .wh-oneline.no-sel { grid-template-columns: 80px minmax(0,1fr); }
+    .wh-oneline .btn-del, .wh-oneline .btn-xls { padding: 0 7px; font-size: 10.5px; }
+    /* v33: 재고 탭 엑셀은 체크 1건 이상일 때만 등장 → 숨김 시 검색란이 전체 폭 */
+    .sticky-wh-bar { grid-template-columns: minmax(0,1.15fr) minmax(0,.9fr) auto auto; grid-template-areas: "whcat whven whocr whadd" "whsearch whsearch whsearch whexcel"; }
+    .sticky-wh-bar:has(> #btnWhStockExport.hidden) { grid-template-areas: "whcat whven whocr whadd" "whsearch whsearch whsearch whsearch"; }
+    .sticky-wh-bar:has(> #btnWhOpenAdd.hidden) { grid-template-columns: minmax(0,1fr) minmax(0,.6fr) auto auto; grid-template-areas: "whcat whven whven whven" "whsearch whsearch whsearch whexcel"; }
+    .sticky-wh-bar:has(> #btnWhOpenAdd.hidden):has(> #btnWhStockExport.hidden) { grid-template-columns: minmax(0,1fr) minmax(0,.6fr) auto auto; grid-template-areas: "whcat whven whven whven" "whsearch whsearch whsearch whsearch"; }
+  }
 </style>
 </head>
 <body>
@@ -1748,7 +1867,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
       <!-- 오른쪽: 최신 점검 기록 (v32: 일자형 한 줄 목록 · 클릭 시 상세 모달) -->
       <section class="tri-card" id="homeRecentCard" aria-label="최신 점검 기록 항목">
-        <div class="tri-title"><span>🧊 최신 점검 기록</span><span class="tri-sub">정상 / 이상 / 해당없음</span></div>
+        <div class="tri-title"><span class="tri-title-live"><span class="live-dot" aria-hidden="true"></span>🧊 최신 점검 기록</span><span class="tri-sub">정상 / 이상 / 해당없음</span></div>
         <div class="flat-list" id="homeRecentList">
           <div class="flat-empty">점검 기록을 불러오는 중...</div>
         </div>
@@ -1759,32 +1878,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     <!-- v32: 월별 사용 (Lv.2 월별 사용 자재 / Lv.3 월별 사용 재고) — 실제 출고(action='출고')만 집계 -->
     <section class="card hidden" id="homeUsageCard" aria-label="월별 사용">
       <div class="usage-head">
-        <div class="sec-title" id="homeUsageTitle" style="margin:0;">📦 월별 사용 재고</div>
+        <div class="sec-title" id="homeUsageTitle" style="margin:0;">📦 월별 사용재고</div>
         <select class="month-sel" id="homeUsageMonth" aria-label="사용 월 선택"></select>
       </div>
       <div class="flat-list" id="homeUsageList"></div>
     </section>
 
-    <div class="home-pc-split">
-    <!-- v26: 홈 3칸(동파 · 창고 · 관리) 제거 — 하단바/사이드바 메뉴로만 이동 -->
-
-    <!-- 엑셀 저장 -->
-    <section class="card hidden" id="homeExportCard">
-      <div class="sec-title">📊 엑셀 저장</div>
-      <div class="export-grid">
-        <button type="button" class="btn-export" data-export="freeze_logs">동파 점검 기록</button>
-        <button type="button" class="btn-export" data-export="wh_items">창고 재고</button>
-        <button type="button" class="btn-export" data-export="wh_monthly">월별 구매</button>
-        <button type="button" class="btn-export" data-export="wh_logs">입출고 이력</button>
-      </div>
-    </section>
-    </div>
-
     <!-- 연도별 월간 사용금액 그래프 -->
     <section class="card hidden" id="homeSpendCard">
       <div class="spend-head">
         <div class="spend-title-wrap">
-          <div class="sec-title" style="margin:0;">📈 월별 사용금액</div>
+          <div class="sec-title" style="margin:0;">💳 월별 구매 금액</div>
           <div class="spend-year-nav">
             <button type="button" class="spend-year-btn" id="btnSpendPrevYear" aria-label="이전 연도">◀</button>
             <span class="spend-year-label" id="spendYearLabel">2027</span>
@@ -1857,34 +1961,24 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
       <div class="save-wrap">
         <button type="button" class="btn-primary" id="btnSaveFreeze"><span id="btnSaveFreezeText">동파 점검 저장</span></button>
-        <div class="tiny-note">입력 중인 내용은 임시저장되며, 통신 실패 시에도 지워지지 않습니다.</div>
       </div>
     </div>
 
     <div id="fsub-history" class="col-list hidden">
-      <!-- v32: 검색줄 — 일자(달력, 비우면 전체) · 점검자(전체/한 명) · 조회 · 엑셀(체크한 기록만 .xlsx) -->
-      <section class="card frz-search-card">
-        <div class="frz-search-grid">
-          <div class="field-box">
-            <label class="field-label" for="frzDate">일자 (비우면 전체)</label>
-            <div class="frz-date-wrap">
-              <input class="input" id="frzDate" type="date" aria-label="점검 일자 선택">
-              <button type="button" class="frz-date-clear hidden" id="btnFrzDateClear" aria-label="일자 비우기" title="일자 비우기">✕</button>
-            </div>
-          </div>
-          <div class="field-box">
-            <label class="field-label" for="frzInspectorSel">점검자</label>
-            <select class="input" id="frzInspectorSel" aria-label="점검자 선택">
-              <option value="전체">전체</option>
-            </select>
-          </div>
-        </div>
-        <div class="frz-search-btns">
-          <button type="button" class="btn-query" id="btnRefreshLogs">조회</button>
-          <button type="button" class="btn-export export-only hidden" id="btnFrzExcel">엑셀 (0)</button>
-        </div>
-      </section>
+      <!-- v33: 1줄 배치 — [일자] [점검자] (체크 1건 이상 시 삭제 · 엑셀 등장) -->
       <section class="card frz-list-card">
+        <div class="frz-oneline no-sel" id="frzOneline">
+          <div class="fake-date-wrap empty" id="frzDateWrap">
+            <input id="frzDate" type="date" aria-label="일자">
+            <span class="fake-date-lbl">일자</span>
+            <button type="button" class="frz-date-clear hidden" id="btnFrzDateClear" aria-label="일자 비우기" title="일자 비우기">✕</button>
+          </div>
+          <select class="sel" id="frzInspectorSel" aria-label="점검자">
+            <option value="전체">점검자</option>
+          </select>
+          <button type="button" class="btn-del hidden" id="btnFrzDelete">삭제</button>
+          <button type="button" class="btn-xls hidden" id="btnFrzExcel">엑셀</button>
+        </div>
         <div class="frz-list-head">
           <label class="frz-chk-wrap" title="현재 조회 결과 전체 선택">
             <input type="checkbox" id="frzChkAll" aria-label="전체 선택">
@@ -1905,7 +1999,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     </div>
     <div class="subtabs" id="whSubtabs">
       <button type="button" class="subtab-btn" data-wsub="stock">재고</button>
-      <button type="button" class="subtab-btn" data-wsub="monthly">월별</button>
+      <button type="button" class="subtab-btn" data-wsub="use">사용</button>
+      <button type="button" class="subtab-btn" data-wsub="buy">구매</button>
       <button type="button" class="subtab-btn" data-wsub="logs">이력</button>
     </div>
 
@@ -1914,11 +2009,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       <div class="sticky-wh-bar">
         <select class="wh-category-select" id="whCategorySelect" aria-label="분류 선택"></select>
         <select class="wh-vendor-select" id="whVendorSelect" aria-label="업체·상태 선택"></select>
-        <input type="search" class="search-inp" id="whSearch" placeholder="품번 · 업체명 검색">
+        <input type="search" class="search-inp" id="whSearch" placeholder="품번 · 업체명 검색" aria-label="품번·업체명 검색">
+        <button type="button" class="btn-xls hidden" id="btnWhStockExport">엑셀</button>
         <input type="file" id="whOcrFile" accept="image/*" capture="environment" style="display:none;">
         <button type="button" class="add-btn write-only hidden" id="btnWhOcr" aria-label="사진 OCR">📷 사진</button>
         <button type="button" class="btn-sub write-only hidden" id="btnWhOpenAdd" aria-label="직접 등록">＋ 등록</button>
-        <button type="button" class="btn-export export-only hidden empty" id="btnWhStockExport">엑셀 (0)</button>
       </div>
       <section class="wh-summary">
         <div class="sum-box"><div class="sum-label">품목</div><div class="sum-val" id="whSumKinds">0</div></div>
@@ -1928,31 +2023,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       <div id="whStockList" class="col-list"></div>
     </div>
 
-    <div id="wsub-monthly" class="col-list hidden">
-      <div class="slim-head-card">
-        <div class="slim-head-title">월별 구매 집계</div>
-        <div class="slim-head-actions">
-          <button type="button" class="slim-btn pri" id="btnWhRefreshMonthly">조회</button>
-          <button type="button" class="slim-btn xls export-only hidden" data-export="wh_monthly">엑셀</button>
+    <div id="wsub-log" class="col-list hidden">
+      <section class="card wh-log-card">
+        <div class="wh-oneline no-sel" id="whLogOneline">
+          <select class="sel" id="whLogMonthSel" aria-label="월 선택"></select>
+          <input type="search" class="inp" id="whLogSearch" placeholder="품번 · 업체" aria-label="품번·업체 검색">
+          <button type="button" class="btn-del hidden" id="btnWhLogDelete">삭제</button>
+          <button type="button" class="btn-xls hidden" id="btnWhLogExcel">엑셀</button>
         </div>
-      </div>
-      <section class="wh-summary">
-        <div class="sum-box"><div class="sum-label">수량</div><div class="sum-val" id="whMSumQty">0</div></div>
-        <div class="sum-box"><div class="sum-label">금액</div><div class="sum-val" id="whMSumAmt">0</div></div>
-        <div class="sum-box"><div class="sum-label">품목</div><div class="sum-val" id="whMSumKinds">0</div></div>
+        <div class="wh-log-summary" id="whLogSummary"></div>
+        <div id="whLogTabList" class="v33-list"></div>
       </section>
-      <div class="card monthly-table" id="whMonthlyList"></div>
-    </div>
-
-    <div id="wsub-logs" class="col-list hidden">
-      <div class="slim-head-card">
-        <div class="slim-head-title">입출고 기록</div>
-        <div class="slim-head-actions">
-          <button type="button" class="slim-btn pri" id="btnWhRefreshLogs">조회</button>
-          <button type="button" class="slim-btn xls export-only hidden" data-export="wh_logs">엑셀</button>
-        </div>
-      </div>
-      <div id="whLogList" class="card monthly-table"></div>
     </div>
   </main>
 
@@ -1970,23 +2051,23 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
     <div id="asub-trash" class="col-list">
       <section class="card">
-        <div class="sec-title"><span>🗑️ 휴지통 복구</span><button type="button" class="btn-query" id="btnRefreshTrash">조회</button></div>
-        <div class="tiny-note" style="margin-bottom:8px;">현장자가 삭제한 품목은 여기 남습니다. 복구하면 재고 목록으로 돌아옵니다.</div>
+        <div class="sec-title"><span>🗑️ 휴지통 복구</span></div>
         <div id="trashList" class="col-list"></div>
       </section>
     </div>
 
     <div id="asub-users" class="col-list hidden">
       <section class="card">
-        <div class="sec-title"><span>🔑 회원 · 사용자 관리</span><button type="button" class="btn-query" id="btnRefreshUsers">조회</button></div>
-        <div class="tiny-note" id="userSummary" style="margin-bottom:10px;">회원가입한 직원과 기존 코드 계정이 표시됩니다. 레벨을 바꾸거나 사용 중지할 수 있습니다.</div>
+        <div class="sec-title"><span>🔑 회원 · 사용자 관리</span></div>
+        <div class="tiny-note" id="userSummary" style="margin-bottom:10px;"></div>
         <div id="userList" class="user-grid"></div>
       </section>
     </div>
 
     <div id="asub-ocr" class="col-list hidden">
       <section class="card">
-        <div class="sec-title"><span>👁️ Vision API 월 사용량</span><button type="button" class="btn-query" id="btnRefreshOcr">조회</button></div>
+        <div class="sec-title"><span>👁️ Vision API 월 사용량</span></div>
+        <div id="ocrStateBanner"></div>
         <div class="gauge-head"><span id="ocrGaugeText">0 / 950장</span><span id="ocrGaugeSub" class="tiny-note"></span></div>
         <div class="bar-track"><div class="bar-fill" id="ocrGaugeFill" style="width:0%"></div></div>
         <div class="inline-form" style="margin-top:12px;">
@@ -1996,7 +2077,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
           </div>
           <button type="button" class="btn-primary" style="width:auto;min-height:44px;padding:0 16px;font-size:14px;" id="btnSaveOcrLimit">한도 저장</button>
         </div>
-        <div class="tiny-note" style="margin-top:8px;">무료 한도는 월 1,000장입니다. 950장에서 자동 차단해 요금 0원을 지킵니다.</div>
       </section>
     </div>
   </main>
@@ -2153,7 +2233,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 <div class="modal-backdrop hidden" id="whAddModal">
   <div class="modal-sheet">
     <h2 class="modal-title">품목 등록 · 입고</h2>
-    <p class="modal-desc">이미 등록된 품번(공백·하이픈 무시)을 입력하면 새 행을 만들지 않고 기존 수량에 자동 합산됩니다.</p>
 
     <div class="field-box" style="margin-bottom:10px;">
       <label class="field-label" for="addCategory">분류 <span style="color:#dc2626;">*</span></label>
@@ -2290,6 +2369,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   </div>
 </div>
 
+<!-- ======================= v33: 업데이트 중 전면 잠금 (닫기 버튼 없음) ======================= -->
+<div class="maint-overlay hidden" id="maintOverlay" role="alertdialog" aria-modal="true" aria-label="업데이트 안내">
+  <div class="maint-box">
+    <div class="spinner lg" aria-hidden="true"></div>
+    <div class="maint-title">업데이트 중입니다.</div>
+    <div class="maint-sub">잠시후다시이용해주세요</div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2335,6 +2423,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     loggingIn: false,
     previewRole: '',       // v25: Lv.3 마스터 화면 미리보기 (''=실제 권한)
     uiByLevel: null,       // v32: 레벨별 독립 UI 상태 (worker/admin/allrounder)
+    q: {},                 // v33: 화면별 조회 상태 (loading / error)
     saving: false,
     dateWarned: '',
     items: DEFAULT_ITEMS.slice(),
@@ -2366,6 +2455,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       whVendor: '전체',
       whSearch: '',
       whSelected: {},
+      whLogMonth: 'ALL',
+      whLogSearch: '',
+      whLogSel: { use: {}, buy: {}, logs: {} },
       usageMonth: '',
       frzDate: '',
       frzInspector: '전체',
@@ -2391,8 +2483,34 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var map = ensureUiByLevel();
     var k = roleKeyNow();
     if (!map[k]) map[k] = freshUiState();
-    return map[k];
+    var u = map[k];
+    if (!u.whLogSel || typeof u.whLogSel !== 'object') u.whLogSel = { use: {}, buy: {}, logs: {} };
+    if (typeof u.whLogMonth !== 'string' || !u.whLogMonth) u.whLogMonth = 'ALL';
+    if (typeof u.whLogSearch !== 'string') u.whLogSearch = '';
+    return u;
   }
+
+  // ==========================================================================
+  // 0-C. v33: 화면별 조회 상태 — 조회 중(스피너) / 결과 없음 / ⚠️ 조회 실패
+  // ==========================================================================
+  function qState(key) {
+    if (!state.q) state.q = {};
+    if (!state.q[key]) state.q[key] = { loading: false, error: false };
+    return state.q[key];
+  }
+  function qSet(key, loading, error) {
+    var q = qState(key);
+    q.loading = !!loading;
+    q.error = !!error;
+  }
+  function qBannerHtml(key) {
+    var q = qState(key);
+    if (q.loading) return '<div class="flat-loading"><span class="spinner"></span>조회 중...</div>';
+    if (q.error) return '<div class="flat-err">⚠️ 조회 실패</div>';
+    return '';
+  }
+  var _searchTimer = null;
+  var _logSearchTimer = null;
 
   // ==========================================================================
   // 1. 기본 유틸
@@ -2516,7 +2634,13 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         var json = null;
         try { json = text ? JSON.parse(text) : null; } catch (e) { json = null; }
         if (!json) {
-          throw makeErr('서버 응답을 해석할 수 없습니다 (HTTP ' + res.status + '). Edge Function 배포와 주소를 확인해 주세요.', 'BAD_RESPONSE', res.status);
+          throw makeErr('서버 응답을 해석할 수 없습니다 (HTTP ' + res.status + ').', 'BAD_RESPONSE', res.status);
+        }
+        if (res.status === 503 && json.code === 'MAINTENANCE') {
+          if (action !== 'status') applyMaintStatus({ updating: true, version: '' });
+          var mErr = makeErr(json.error || '업데이트 중입니다.', 'MAINTENANCE', 503);
+          mErr.data = json;
+          throw mErr;
         }
         if (!res.ok || json.ok !== true) {
           var err = makeErr(json.error || ('요청 실패 (HTTP ' + res.status + ')'), json.code || 'ERROR', res.status);
@@ -2529,14 +2653,115 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         return json;
       });
     }, function () {
-      throw makeErr('서버에 연결하지 못했습니다. 인터넷 연결과 서버 주소를 확인해 주세요.', 'NETWORK', 0);
+      throw makeErr('요청에 실패했습니다.', 'NETWORK', 0);
     });
   }
 
   function handleApiError(err) {
     if (!err) return;
     if (err.status === 401) return; // apiCall 이 세션 만료 처리
+    if (err.code === 'MAINTENANCE') return; // 업데이트 잠금 화면이 대신 표시
     showToast('오류: ' + err.message, 4200);
+  }
+
+  // ==========================================================================
+  // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
+  // ==========================================================================
+  var APP_VERSION = 'v33';
+  var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
+  var _origFavicon = '';
+  function setFaviconMaint(on) {
+    var link = document.getElementById('faviconLink') || document.querySelector('link[rel="icon"]');
+    if (!link) return;
+    if (on) {
+      if (!_origFavicon) _origFavicon = link.getAttribute('href') || './icon-192.png';
+      try {
+        var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(32, 32, 30, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.arc(32, 32, 17, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(32, 32, 6, 0, Math.PI * 2); ctx.fill();
+        link.setAttribute('href', c.toDataURL('image/png'));
+      } catch (e) {}
+    } else if (_origFavicon) {
+      link.setAttribute('href', _origFavicon);
+    }
+  }
+  function showMaintOverlay() { var el = $('maintOverlay'); if (el) el.classList.remove('hidden'); setFaviconMaint(true); }
+  function hideMaintOverlay() { var el = $('maintOverlay'); if (el) el.classList.add('hidden'); setFaviconMaint(false); }
+  function purgeCachesAndReload() {
+    var jobs = [];
+    try {
+      if (window.caches && caches.keys) {
+        jobs.push(caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        }));
+      }
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
+        jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+          return Promise.all(regs.map(function (r) { try { return r.update(); } catch (e) { return null; } }));
+        }));
+      }
+    } catch (e) {}
+    Promise.all(jobs).catch(function () {}).then(function () {
+      try { localStorage.removeItem('ilk_cache_ver'); } catch (e) {}
+      location.reload();
+    });
+  }
+  function applyMaintStatus(st) {
+    if (!st) return;
+    if (st.updating === true) {
+      maintState.locked = true;
+      if (st.version) maintState.lockedVersion = st.version;
+      showMaintOverlay();
+      return;
+    }
+    if (st.updating === false) {
+      var ver = st.version || '';
+      if (maintState.locked) {
+        maintState.locked = false;
+        if (ver && ver !== APP_VERSION && ssGet('ilk_reload_ver', '') !== ver) {
+          ssSet('ilk_reload_ver', ver);
+          hideMaintOverlay();
+          purgeCachesAndReload();
+          return;
+        }
+        hideMaintOverlay();
+        return;
+      }
+      if (ver && ver !== APP_VERSION && ssGet('ilk_reload_ver', '') !== ver) {
+        ssSet('ilk_reload_ver', ver);
+        purgeCachesAndReload();
+      }
+    }
+  }
+  function fetchStatusJson() {
+    return fetch('./status.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r && r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+  }
+  function fetchServerStatus() {
+    return apiCall('status', {}).catch(function () { return null; });
+  }
+  function checkMaintStatus() {
+    if (maintState.checking) return;
+    maintState.checking = true;
+    Promise.all([fetchStatusJson(), fetchServerStatus()]).then(function (arr) {
+      maintState.checking = false;
+      var j = arr[0], sv = arr[1];
+      var updating = false, version = '', known = false;
+      if (sv && typeof sv === 'object') {
+        known = true;
+        updating = (sv.updating === true) || !!(j && j.updating === true);
+        version = sv.version || (j && j.version) || '';
+      } else if (j && typeof j === 'object') {
+        known = true;
+        updating = j.updating === true;
+        version = j.version || '';
+      }
+      if (!known) return;
+      applyMaintStatus({ updating: updating, version: version });
+    }).catch(function () { maintState.checking = false; });
   }
 
   // ==========================================================================
@@ -2914,6 +3139,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     renderUserHeader();
     applyRoleUI();
     state.freezeSub = canWrite() ? 'check' : 'history';
+    qSet('freeze', true, false); qSet('stock', true, false); qSet('logs', true, false);
     switchTab('home');
     showWelcomeBanner(state.greeting);
     loadAllData();
@@ -2933,7 +3159,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
     if (name === 'home') renderHome();
     if (name === 'freeze') switchFreezeSub(state.freezeSub);
-    if (name === 'wh') { switchWhSub(state.whSub); loadWhData(); }
+    if (name === 'wh') switchWhSub(state.whSub);
     if (name === 'admin') { switchAdminSub(state.adminSub); loadAdminTab(); }
     window.scrollTo(0, 0);
   }
@@ -2959,13 +3185,16 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
 
   function switchWhSub(sub) {
+    if (['stock', 'use', 'buy', 'logs'].indexOf(sub) === -1) sub = 'stock';
     state.whSub = sub;
-    var subs = ['stock', 'monthly', 'logs'];
-    for (var i = 0; i < subs.length; i++) setHidden($('wsub-' + subs[i]), subs[i] !== sub);
+    setHidden($('wsub-stock'), sub !== 'stock');
+    setHidden($('wsub-log'), sub === 'stock');
     var btns = document.querySelectorAll('#whSubtabs .subtab-btn');
     for (var j = 0; j < btns.length; j++) {
       btns[j].classList.toggle('active', btns[j].getAttribute('data-wsub') === sub);
     }
+    if (sub === 'stock') loadWhInit();
+    else loadWhLogsAll();
     window.scrollTo(0, 0);
   }
 
@@ -2988,12 +3217,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     setHidden($('homeChartCard'), !showChart);
     setHidden($('homeRecentCard'), false);
     setHidden($('homeUsageCard'), !showUsage);
-    setHidden($('homeExportCard'), !lv3);
-    setHidden($('homeSpendCard'), !lv3);
+    setHidden($('homeSpendCard'), !lv3); // v33: 엑셀 저장 카드 삭제 · 월별 구매 금액(Lv.3)
     var rc = $('homeRecentCard');
     if (rc) rc.classList.toggle('wide', lvl === 2);
     var ut = $('homeUsageTitle');
-    if (ut) ut.textContent = (lvl === 2) ? '📦 월별 사용 자재' : '📦 월별 사용 재고';
+    if (ut) ut.textContent = (lvl === 2) ? '📦 월별 사용 자재' : '📦 월별 사용재고';
   }
 
   // v32: 월별 사용 — 실제 출고(action === '출고') 이력만 집계
@@ -3048,6 +3276,11 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     sel.value = u.usageMonth;
     sel.onchange = function () { uiState().usageMonth = sel.value; renderHome(); };
 
+    if (qState('logs').loading || qState('logs').error) {
+      listEl.innerHTML = qBannerHtml('logs');
+      return;
+    }
+
     var rows = [];
     for (var i = 0; i < outRows.length; i++) if (outRows[i].ym === u.usageMonth) rows.push(outRows[i]);
 
@@ -3055,7 +3288,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (!rows.length) {
       var em = document.createElement('div');
       em.className = 'flat-empty';
-      em.textContent = '기록 없음';
+      em.textContent = '결과 없음';
       listEl.appendChild(em);
       return;
     }
@@ -3127,10 +3360,13 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (rlist) {
       rlist.innerHTML = '';
       var logs = state.logs || [];
-      if (!logs.length) {
+      var fq = qState('freeze');
+      if (fq.loading || fq.error) {
+        rlist.innerHTML = qBannerHtml('freeze');
+      } else if (!logs.length) {
         var emptyDiv = document.createElement('div');
         emptyDiv.className = 'flat-empty';
-        emptyDiv.textContent = '기록 없음';
+        emptyDiv.textContent = '결과 없음';
         rlist.appendChild(emptyDiv);
       } else {
         logs.forEach(function (lg) {
@@ -3155,6 +3391,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
 
     renderHomeUsage();
+    renderHomeSpendChart();
 
     var _mg2 = $('homeMenuGrid');
     if (_mg2) _mg2.classList.toggle('cols-2', !isAllrounder());
@@ -3484,31 +3721,40 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     return rows;
   }
 
+  function frzInspectorNames(logs) {
+    var insp = [], seen = {};
+    for (var i = 0; i < logs.length; i++) {
+      var nm = String(logs[i].inspector || '');
+      if (nm && !seen[nm]) { seen[nm] = true; insp.push(nm); }
+    }
+    return insp;
+  }
+
   function renderHistory() {
     var list = $('historyList');
     if (!list) return;
     var u = uiState();
     var logs = state.logs || [];
     var dateEl = $('frzDate');
+    var wrap = $('frzDateWrap');
     var clrBtn = $('btnFrzDateClear');
     if (dateEl && dateEl.value !== (u.frzDate || '')) dateEl.value = u.frzDate || '';
+    if (wrap) {
+      wrap.classList.toggle('empty', !u.frzDate);
+      wrap.classList.toggle('has-date', !!u.frzDate);
+    }
     if (clrBtn) clrBtn.classList.toggle('hidden', !u.frzDate);
 
-    // 점검자 드롭다운: 유효 기록 전체에서 추출 (전체 + 한 명 선택)
-    var insp = [], seen = {};
-    for (var i = 0; i < logs.length; i++) {
-      var nm = String(logs[i].inspector || '');
-      if (nm && !seen[nm]) { seen[nm] = true; insp.push(nm); }
-    }
+    // 점검자 드롭다운 (첫 칸은 '점검자' = 전체)
+    var insp = frzInspectorNames(logs);
     if (u.frzInspector !== '전체' && insp.indexOf(u.frzInspector) === -1) u.frzInspector = '전체';
-    // 삭제 등으로 조회 중이던 점검자가 사라지면 적용된 필터도 '전체'로 되돌린다
     if (u.frzAppliedInspector !== '전체' && insp.indexOf(u.frzAppliedInspector) === -1) u.frzAppliedInspector = '전체';
     var insEl = $('frzInspectorSel');
     if (insEl) {
       insEl.innerHTML = '';
       var allOpt = document.createElement('option');
       allOpt.value = '전체';
-      allOpt.textContent = '전체';
+      allOpt.textContent = '점검자';
       insEl.appendChild(allOpt);
       for (var n = 0; n < insp.length; n++) {
         var op = document.createElement('option');
@@ -3521,7 +3767,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
     var rows = frzFilteredLogs();
 
-    // 체크박스 선택 정리: 삭제되어 사라진 기록 키만 제거 (조회 조건이 바뀌어도 선택 유지)
     if (!u.frzSelected || typeof u.frzSelected !== 'object') u.frzSelected = {};
     var valid = {};
     for (var v = 0; v < logs.length; v++) valid[String(logs[v].recordId)] = true;
@@ -3534,16 +3779,30 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
     var countEl = $('frzListCount');
     if (countEl) countEl.textContent = '총 ' + rows.length + '건';
+
+    // v33: 체크 1건 이상일 때만 버튼 등장 · 삭제는 실제 Lv.3 + 화면 Lv.3 에서만
+    var hasSel = selCount > 0;
+    var canDel = hasSel && isRealMaster() && effectiveLevel() === 3;
+    var oneline = $('frzOneline');
+    if (oneline) oneline.className = 'frz-oneline' + (!hasSel ? ' no-sel' : (canDel ? '' : ' no-del'));
+    var delBtn = $('btnFrzDelete');
+    if (delBtn) setHidden(delBtn, !canDel);
     var xb = $('btnFrzExcel');
-    if (xb) xb.textContent = '엑셀 (' + selCount + ')';
+    if (xb) setHidden(xb, !hasSel);
 
     list.innerHTML = '';
     var chkAll = $('frzChkAll');
+    var fq = qState('freeze');
+    if (fq.loading || fq.error) {
+      if (chkAll) { chkAll.checked = false; chkAll.indeterminate = false; chkAll.disabled = true; chkAll.onchange = null; }
+      list.innerHTML = qBannerHtml('freeze');
+      return;
+    }
     if (!rows.length) {
       if (chkAll) { chkAll.checked = false; chkAll.indeterminate = false; chkAll.disabled = true; chkAll.onchange = null; }
       var empty = document.createElement('div');
       empty.className = 'flat-empty';
-      empty.textContent = state.connected ? '기록 없음' : '서버 연결 후 기록을 불러옵니다.';
+      empty.textContent = '결과 없음';
       list.appendChild(empty);
       return;
     }
@@ -3661,8 +3920,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var actions = $('frzDetailActions');
     if (actions) {
       actions.innerHTML = '';
-      // 삭제 버튼: 실제 계정 권한(isRealMaster) 기준 — 화면 레벨 미리보기 전환과 무관
-      if (isRealMaster()) {
+      // 삭제 버튼: 실제 Lv.3 계정 + 화면 Lv.3 에서만 (Lv.1·2 미리보기에는 절대 표시하지 않음)
+      if (isRealMaster() && effectiveLevel() === 3) {
         var del = document.createElement('button');
         del.type = 'button';
         del.className = 'btn-danger-solid';
@@ -3680,6 +3939,47 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       actions.appendChild(cbtn);
     }
     $('freezeDetailModal').classList.remove('hidden');
+  }
+
+  function canDeleteNow() { return isRealMaster() && effectiveLevel() === 3; }
+
+  function askDeleteFreezeSelected() {
+    if (!canDeleteNow()) return;
+    var u = uiState();
+    var sel = (u.frzSelected && typeof u.frzSelected === 'object') ? u.frzSelected : {};
+    var ids = [];
+    for (var i = 0; i < (state.logs || []).length; i++) {
+      if (sel[String(state.logs[i].recordId)]) ids.push(String(state.logs[i].recordId));
+    }
+    if (!ids.length) { showToast('기록을 먼저 선택해 주세요'); return; }
+    openConfirm('점검 기록 삭제',
+      '선택한 <b>' + ids.length + '건</b> 기록을 삭제 표시할까요?<br>' +
+      '<span style="color:var(--muted);font-size:12.5px;">완전 삭제되지 않고 삭제자·시각만 기록되며, 목록·통계·엑셀에서 제외됩니다.</span>',
+      '삭제 표시', true, function () { doFreezeDeleteMany(ids); });
+  }
+
+  function doFreezeDeleteMany(ids) {
+    var done = 0;
+    var chain = Promise.resolve();
+    ids.forEach(function (rid) {
+      chain = chain.then(function () {
+        return apiCall('freeze_delete', { recordId: String(rid) }).then(function (res) {
+          state.connected = true;
+          if (Array.isArray(res.logs)) state.logs = res.logs;
+          var u = uiState();
+          if (u.frzSelected) delete u.frzSelected[String(rid)];
+          done++;
+        }).catch(function (err) {
+          if (err && err.status === 403) showToast('삭제 권한이 없습니다. (Lv.3 전용)', 3600);
+          else if (!err || err.code !== 'MAINTENANCE') handleApiError(err);
+        });
+      });
+    });
+    chain.then(function () {
+      renderHistory();
+      renderHome();
+      if (done > 0) showToast('점검 기록 ' + done + '건을 삭제했습니다.', 3200);
+    });
   }
 
   function askDeleteFreezeRecord(recordId) {
@@ -3761,7 +4061,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     triggerBlobDownload(blob, fileName, '엑셀 파일을 저장했습니다.');
   }
   function exportFreezeSelectedXlsx() {
-    if (!canExport()) { showToast('이 계정은 엑셀 저장을 사용할 수 없습니다.'); return; }
+    if (!state.user) return;
     var u = uiState();
     var sel = (u.frzSelected && typeof u.frzSelected === 'object') ? u.frzSelected : {};
     var logs = state.logs || [];
@@ -3779,39 +4079,47 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
 
   function loadAllData() {
-    apiCall('freeze_init', {}).then(function (res) {
+    loadFreezeInit();
+    loadWhInit();
+    loadWhLogsAll();
+  }
+
+  function loadFreezeInit() {
+    qSet('freeze', true, false);
+    renderHome();
+    if (state.freezeSub === 'history') renderHistory();
+    return apiCall('freeze_init', {}).then(function (res) {
       state.connected = true;
       if (Array.isArray(res.items) && res.items.length > 0) state.items = res.items;
       state.logs = Array.isArray(res.logs) ? res.logs : [];
       if (res.user) { state.user = res.user; renderUserHeader(); applyRoleUI(); }
+      qSet('freeze', false, false);
       renderHome();
       if (canWrite()) { renderFreezeItems(); updateProgress(); }
       renderHistory();
-    }).catch(handleApiError);
-
-    apiCall('wh_init', {}).then(function (res) {
-      state.connected = true;
-      applyWhSnapshot(res);
-    }).catch(handleApiError);
-
-    // v32: 월별 사용 집계용 전체 이력 (최대 2000건 · 레벨 공용) — 출고(action='출고')만 화면에서 집계
-    apiCall('wh_logs', { limit: 2000 }).then(function (res) {
-      state.connected = true;
-      state.wh.usageLogs = Array.isArray(res.logs) ? res.logs : [];
-      state.wh.usageLoaded = true;
+    }).catch(function (err) {
+      var m = !!(err && err.code === 'MAINTENANCE');
+      qSet('freeze', false, !m);
       renderHome();
-    }).catch(function () {});
+      renderHistory();
+    });
   }
 
   function refreshFreezeLogs(silent) {
+    qSet('freeze', true, false);
+    renderHistory();
+    renderHome();
     return apiCall('freeze_logs', { limit: 50 }).then(function (res) {
       state.connected = true;
       state.logs = Array.isArray(res.logs) ? res.logs : [];
+      qSet('freeze', false, false);
       renderHistory();
       renderHome();
-      if (!silent) showToast('최신 기록을 불러왔습니다.');
     }).catch(function (err) {
-      if (!silent) handleApiError(err);
+      var m = !!(err && err.code === 'MAINTENANCE');
+      qSet('freeze', false, !m);
+      renderHistory();
+      renderHome();
     });
   }
 
@@ -4064,7 +4372,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     return (item.id !== undefined && item.id !== null && item.id !== '') ? String(item.id) : ('pn:' + String(item.partNo || ''));
   }
   function exportWhSelectedXlsx() {
-    if (!canExport()) { showToast('이 계정은 엑셀 저장을 사용할 수 없습니다.'); return; }
+    if (!state.user) return;
     var picked = [];
     var uSel = uiState();
     if (uSel.whSelected && typeof uSel.whSelected === 'object') {
@@ -4160,50 +4468,52 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
     if (add.length) state.wh.usageLogs = add.concat(cur);
   }
-  function applyWhSnapshot(res) {
+  function applyWhSnapshot(res, opts) {
+    opts = opts || {};
     state.wh.items = Array.isArray(res.items) ? res.items : [];
     state.wh.logs = Array.isArray(res.logs) ? res.logs : [];
     state.wh.monthly = Array.isArray(res.monthly) ? res.monthly : [];
     state.wh.vendors = (Array.isArray(res.vendors) && res.vendors.length) ? res.vendors : BASE_VENDORS.slice();
-    mergeUsageFromSnapshot(state.wh.logs);
+    if (opts.fullLogs && Array.isArray(res.logs)) {
+      state.wh.usageLogs = res.logs.slice();
+      state.wh.usageLoaded = true;
+    } else {
+      mergeUsageFromSnapshot(state.wh.logs);
+    }
     renderWhAll();
     renderHome();
   }
-  function showWhError(msg) {
-    var box = $('whErrorBox');
-    if (!msg) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-    box.classList.remove('hidden');
-    box.innerHTML = '<div><strong>창고 조회 오류</strong><br>' + escapeHtml(msg) + '</div>' +
-      '<div class="alert-actions"><button type="button" class="btn-sub" id="btnWhRetry">다시 시도</button></div>';
-    var rb = $('btnWhRetry');
-    if (rb) rb.onclick = function () { loadWhData(); };
-  }
-  function loadWhData() {
-    showWhError('');
+  function loadWhInit() {
+    qSet('stock', true, false);
+    renderWhAll();
     return apiCall('wh_init', {}).then(function (res) {
       state.connected = true;
+      qSet('stock', false, false);
       applyWhSnapshot(res);
     }).catch(function (err) {
-      showWhError(err.message);
-      handleApiError(err);
+      var m = !!(err && err.code === 'MAINTENANCE');
+      qSet('stock', false, !m);
+      renderWhAll();
+      renderHome();
     });
   }
-  function refreshWhMonthly() {
-    return apiCall('wh_monthly', {}).then(function (res) {
-      state.wh.monthly = Array.isArray(res.monthly) ? res.monthly : [];
+  function loadWhLogsAll() {
+    qSet('logs', true, false);
+    renderWhAll();
+    return apiCall('wh_logs', { limit: 2000 }).then(function (res) {
+      state.connected = true;
+      state.wh.usageLogs = Array.isArray(res.logs) ? res.logs : [];
+      state.wh.usageLoaded = true;
+      qSet('logs', false, false);
       renderWhAll();
-      showToast('월별 구매 집계를 새로 불러왔습니다.');
-    }).catch(handleApiError);
-  }
-  function refreshWhLogs() {
-    return apiCall('wh_logs', { limit: 120 }).then(function (res) {
-      state.wh.logs = Array.isArray(res.logs) ? res.logs : [];
-      mergeUsageFromSnapshot(state.wh.logs);
+      renderHome();
+    }).catch(function (err) {
+      var m = !!(err && err.code === 'MAINTENANCE');
+      qSet('logs', false, !m);
       renderWhAll();
-      showToast('입출고 기록을 새로 불러왔습니다.');
-    }).catch(handleApiError);
+      renderHome();
+    });
   }
-
 
   var spendState = { year: 2027, activeMonth: null };
   function fmtShortWon(n) {
@@ -4212,6 +4522,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
     if (n >= 10000) return Math.round(n / 10000) + '만';
     return fmtWon(n);
+  }
+  function purchaseRows() {
+    var all = (state.wh && Array.isArray(state.wh.usageLogs)) ? state.wh.usageLogs : [];
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var lg = all[i];
+      if (String(lg.action || '') !== '입고') continue;
+      var date = logDisplayDate(lg);
+      out.push({ date: date, ym: date.slice(0, 7), amount: Number(lg.amount || 0), qty: Math.abs(Number(lg.delta || 0)), count: 1, idx: i });
+    }
+    return out;
   }
   function renderHomeSpendChart() {
     var barsEl = $('spendBars');
@@ -4224,7 +4545,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (yearEl) yearEl.textContent = String(y);
     var buckets = [];
     for (var m = 1; m <= 12; m++) buckets.push({ m: m, amt: 0, qty: 0, count: 0 });
-    var list = (state.wh && Array.isArray(state.wh.monthly)) ? state.wh.monthly : [];
+    var list = purchaseRows();
     for (var i = 0; i < list.length; i++) {
       var r = list[i];
       var ym = String(r.ym || '');
@@ -4258,7 +4579,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       var bar = document.createElement('div');
       bar.className = 'spend-bar' + (b.amt > 0 ? '' : ' zero');
       bar.style.height = (b.amt > 0 ? pct : 0) + '%';
-      bar.title = y + '년 ' + b.m + '월: ' + fmtWon(b.amt) + '원';
+      bar.title = y + '년 ' + b.m + '월 구매: ' + fmtWon(b.amt) + '원';
       col.appendChild(val);
       col.appendChild(bar);
       (function (monthNum) {
@@ -4283,7 +4604,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     if (detEl) {
       if (spendState.activeMonth) {
         var sb = buckets[spendState.activeMonth - 1];
-        detEl.innerHTML = '<span>' + y + '년 ' + sb.m + '월 사용금액</span><span style="color:#1d4ed8;">' + fmtWon(sb.amt) + '원 · 입고 ' + sb.qty + '개 (' + sb.count + '건)</span>';
+        detEl.innerHTML = '<span>' + y + '년 ' + sb.m + '월 구매 금액</span><span style="color:#1d4ed8;">' + fmtWon(sb.amt) + '원 · 입고 ' + sb.qty + '개 (' + sb.count + '건)</span>';
+      } else if (yearTotal === 0 && list.length > 0) {
+        detEl.innerHTML = '<span>' + y + '년 구매 기록이 없습니다.</span><span style="color:var(--muted);">다른 연도를 선택해 보세요</span>';
       } else if (yearTotal === 0) {
         detEl.innerHTML = '<span>' + y + '년 구매 기록이 아직 없습니다.</span><span style="color:var(--muted);">창고 입고 시 자동 집계</span>';
       } else {
@@ -4292,12 +4615,287 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     }
   }
 
+  // ==========================================================================
+  // v33: 창고 사용 · 구매 · 이력 (한 줄 검색줄 + 체크 목록 + 소프트 삭제 + 엑셀)
+  // ==========================================================================
+  function logDisplayDate(lg) {
+    var act = String((lg && lg.action) || '');
+    if ((act === '입고' || act === '신규등록') && lg.purchaseDate) return String(lg.purchaseDate);
+    return String((lg && lg.at) || '').slice(0, 10);
+  }
+  function whLogSubRows(sub) {
+    var all = (state.wh && Array.isArray(state.wh.usageLogs)) ? state.wh.usageLogs : [];
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var lg = all[i];
+      var act = String(lg.action || '');
+      if (sub === 'use' && act !== '출고') continue;
+      if (sub === 'buy' && act !== '입고') continue;
+      out.push(lg);
+    }
+    return out;
+  }
+  function renderLogTab() {
+    if (!state.whSub || state.whSub === 'stock') return;
+    var sub = (state.whSub === 'use' || state.whSub === 'buy') ? state.whSub : 'logs';
+    var u = uiState();
+    if (!u.whLogSel || typeof u.whLogSel !== 'object') u.whLogSel = { use: {}, buy: {}, logs: {} };
+    if (!u.whLogSel[sub] || typeof u.whLogSel[sub] !== 'object') u.whLogSel[sub] = {};
+    var selMap = u.whLogSel[sub];
+    var all = whLogSubRows(sub);
+
+    var valid = {};
+    for (var i = 0; i < all.length; i++) valid[String(all[i].recordId)] = true;
+    for (var k in selMap) {
+      if (Object.prototype.hasOwnProperty.call(selMap, k) && !valid[k]) delete selMap[k];
+    }
+
+    // 월 목록
+    var monthSeen = {}, months = [];
+    for (var m = 0; m < all.length; m++) {
+      var ym = logDisplayDate(all[m]).slice(0, 7);
+      if (ym && !monthSeen[ym]) { monthSeen[ym] = true; months.push(ym); }
+    }
+    months.sort(function (a, b) { return b.localeCompare(a); });
+    if (u.whLogMonth !== 'ALL' && !monthSeen[u.whLogMonth]) u.whLogMonth = 'ALL';
+    var mSel = $('whLogMonthSel');
+    if (mSel) {
+      mSel.innerHTML = '';
+      var opAll = document.createElement('option');
+      opAll.value = 'ALL'; opAll.textContent = '전체 월';
+      mSel.appendChild(opAll);
+      for (var mo = 0; mo < months.length; mo++) {
+        var op = document.createElement('option');
+        op.value = months[mo]; op.textContent = months[mo];
+        mSel.appendChild(op);
+      }
+      mSel.value = u.whLogMonth || 'ALL';
+    }
+    var sInp = $('whLogSearch');
+    if (sInp && document.activeElement !== sInp && sInp.value !== (u.whLogSearch || '')) sInp.value = u.whLogSearch || '';
+
+    var q = normCode(u.whLogSearch);
+    var rows = [];
+    for (var r = 0; r < all.length; r++) {
+      var lg = all[r];
+      var d = logDisplayDate(lg);
+      if (u.whLogMonth !== 'ALL' && d.slice(0, 7) !== u.whLogMonth) continue;
+      if (q) {
+        var hay = normCode([lg.vendor, lg.partNo, lg.worker, lg.memo, lg.action, lg.purchaseDate, d].join(' '));
+        if (hay.indexOf(q) === -1) continue;
+      }
+      rows.push(lg);
+    }
+
+    var selKeys = Object.keys(selMap);
+    var hasSel = selKeys.length > 0;
+    var canDel = hasSel && isRealMaster() && effectiveLevel() === 3;
+    var oneline = $('whLogOneline');
+    if (oneline) oneline.className = 'wh-oneline' + (!hasSel ? ' no-sel' : (canDel ? '' : ' no-del'));
+    var delBtn = $('btnWhLogDelete');
+    if (delBtn) setHidden(delBtn, !canDel);
+    var xlsBtn = $('btnWhLogExcel');
+    if (xlsBtn) setHidden(xlsBtn, !hasSel);
+
+    var sumEl = $('whLogSummary');
+    if (sumEl) {
+      if (sub === 'use') {
+        var useQty = 0;
+        for (var uq = 0; uq < rows.length; uq++) useQty += Math.abs(Number(rows[uq].delta || 0));
+        sumEl.innerHTML = '<span>사용 합계 ' + useQty + '개</span><span class="muted">' + rows.length + '건</span>';
+      } else if (sub === 'buy') {
+        var buyAmt = 0, buyQty = 0;
+        for (var bq = 0; bq < rows.length; bq++) { buyAmt += Number(rows[bq].amount || 0); buyQty += Math.abs(Number(rows[bq].delta || 0)); }
+        sumEl.innerHTML = '<span>구매 합계 ' + fmtWon(buyAmt) + '원</span><span class="muted">' + buyQty + '개 · ' + rows.length + '건</span>';
+      } else {
+        sumEl.innerHTML = '<span>전체 이력</span><span class="muted">총 ' + rows.length + '건</span>';
+      }
+    }
+
+    var listEl = $('whLogTabList');
+    if (!listEl) return;
+    var lq = qState('logs');
+    if (lq.loading || lq.error) {
+      listEl.innerHTML = qBannerHtml('logs');
+      return;
+    }
+    listEl.innerHTML = '';
+    if (!rows.length) {
+      listEl.innerHTML = '<div class="flat-empty">결과 없음</div>';
+      return;
+    }
+    var rightTitle = sub === 'buy' ? '금액' : '수량';
+    var head = document.createElement('div');
+    head.className = 'v33-tbl-head';
+    var allChecked = true;
+    for (var c = 0; c < rows.length; c++) if (!selMap[String(rows[c].recordId)]) { allChecked = false; break; }
+    head.innerHTML = '<label class="cb-wrap" title="현재 목록 전체 선택"><input type="checkbox" id="whLogChkAll" aria-label="전체 선택"></label>' +
+      '<div>' + (sub === 'logs' ? '일자 · 구분 · 업체 · 품명' : '일자 · 업체 · 품명') + '</div>' +
+      '<div style="text-align:right;">' + rightTitle + '</div>';
+    listEl.appendChild(head);
+    var chkAll = head.querySelector('#whLogChkAll');
+    chkAll.checked = allChecked;
+    chkAll.onchange = function () {
+      var uu = uiState();
+      var sm = uu.whLogSel[sub];
+      for (var x = 0; x < rows.length; x++) {
+        var rid = String(rows[x].recordId);
+        if (chkAll.checked) sm[rid] = true; else delete sm[rid];
+      }
+      renderLogTab();
+    };
+
+    rows.forEach(function (lg) {
+      var rid = String(lg.recordId);
+      var isSel = !!selMap[rid];
+      var act = String(lg.action || '');
+      var d = logDisplayDate(lg);
+      var delta = Number(lg.delta || 0);
+      var row = document.createElement('div');
+      row.className = 'v33-tbl-item' + (isSel ? ' selected' : '');
+      row.setAttribute('data-whlog-id', rid);
+      var cbWrap = document.createElement('label');
+      cbWrap.className = 'cb-wrap';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = isSel;
+      cb.setAttribute('aria-label', (lg.vendor || '') + ' ' + (lg.partNo || '') + ' ' + d + ' 선택');
+      cb.onchange = function () {
+        var uu = uiState();
+        var sm = uu.whLogSel[sub];
+        if (cb.checked) sm[rid] = true; else delete sm[rid];
+        renderLogTab();
+      };
+      cbWrap.appendChild(cb);
+      var main = document.createElement('div');
+      main.className = 'v33-item-main';
+      var valTxt = '', valCls = '';
+      var badgeCls = act === '출고' ? 'out' : (act === '입고' ? 'in' : 'reg');
+      if (sub === 'buy') {
+        valTxt = fmtWon(lg.amount || 0) + '원'; valCls = ' in';
+        var bsub = [];
+        bsub.push(escapeHtml(d));
+        bsub.push('+' + delta + '개');
+        if (lg.worker) bsub.push(escapeHtml(lg.worker));
+        if (lg.memo) bsub.push(escapeHtml(lg.memo));
+        main.innerHTML = '<div><b>' + escapeHtml(lg.vendor || '') + '</b> · ' + escapeHtml(lg.partNo || '') + '</div>' +
+          '<div class="v33-item-sub">' + bsub.join(' · ') + '</div>';
+      } else if (sub === 'use') {
+        valTxt = delta + '개'; valCls = ' out';
+        var usub = [];
+        usub.push(escapeHtml(d));
+        if (lg.worker) usub.push(escapeHtml(lg.worker));
+        if (lg.memo) usub.push(escapeHtml(lg.memo));
+        main.innerHTML = '<div><b>' + escapeHtml(lg.vendor || '') + '</b> · ' + escapeHtml(lg.partNo || '') + '</div>' +
+          '<div class="v33-item-sub">' + usub.join(' · ') + '</div>';
+      } else {
+        valTxt = (delta > 0 ? '+' : '') + delta + '개'; valCls = delta < 0 ? ' out' : (delta > 0 ? ' in' : ' muted');
+        var lsub = [];
+        lsub.push(escapeHtml(d));
+        lsub.push(escapeHtml(act));
+        if (lg.worker) lsub.push(escapeHtml(lg.worker));
+        if (Number(lg.amount || 0) > 0) lsub.push(fmtWon(lg.amount) + '원');
+        if (lg.memo) lsub.push(escapeHtml(lg.memo));
+        main.innerHTML = '<div><span class="l-badge ' + badgeCls + '">' + escapeHtml(act) + '</span> <b>' + escapeHtml(lg.vendor || '') + '</b> · ' + escapeHtml(lg.partNo || '') + '</div>' +
+          '<div class="v33-item-sub">' + lsub.join(' · ') + '</div>';
+      }
+      var val = document.createElement('div');
+      val.className = 'v33-item-val' + valCls;
+      val.textContent = valTxt;
+      row.appendChild(cbWrap);
+      row.appendChild(main);
+      row.appendChild(val);
+      listEl.appendChild(row);
+    });
+  }
+
+  function askDeleteWhLogs() {
+    if (!canDeleteNow()) return;
+    var u = uiState();
+    var sub = (state.whSub === 'use' || state.whSub === 'buy') ? state.whSub : 'logs';
+    var selMap = (u.whLogSel && u.whLogSel[sub]) || {};
+    var ids = [];
+    for (var k in selMap) if (Object.prototype.hasOwnProperty.call(selMap, k) && selMap[k]) ids.push(k);
+    if (!ids.length) { showToast('내역을 먼저 선택해 주세요'); return; }
+    openConfirm('내역 삭제',
+      '선택한 <b>' + ids.length + '건</b>을 삭제 표시할까요?<br>' +
+      '<span style="color:var(--muted);font-size:12.5px;">입고 삭제 → 재고 차감(음수가 되면 삭제 불가) · 출고 삭제 → 재고 복원. 완전 삭제되지 않고 삭제자·시각만 기록됩니다.</span>',
+      '삭제 표시', true, function () { doWhLogDelete(ids); });
+  }
+  function doWhLogDelete(ids) {
+    apiCall('wh_log_delete', { logIds: ids }).then(function (res) {
+      state.connected = true;
+      applyWhSnapshot(res, { fullLogs: true });
+      var u = uiState();
+      var sub = (state.whSub === 'use' || state.whSub === 'buy') ? state.whSub : 'logs';
+      if (u.whLogSel && u.whLogSel[sub]) {
+        for (var i = 0; i < ids.length; i++) delete u.whLogSel[sub][String(ids[i])];
+      }
+      renderWhAll();
+      renderHome();
+      showToast(res.message || '내역을 삭제 표시했습니다.', 3200);
+    }).catch(function (err) {
+      if (!err) return;
+      if (err.status === 403) { showToast('삭제 권한이 없습니다. (Lv.3 전용)', 3600); return; }
+      if (err.code === 'NEGATIVE_STOCK') { showToast(err.message || '재고가 음수가 되어 삭제할 수 없습니다.', 3800); return; }
+      if (err.code === 'MAINTENANCE') return;
+      handleApiError(err);
+    });
+  }
+  function buildWhLogXlsx(sub, rows) {
+    var sheetName = sub === 'use' ? '사용내역' : (sub === 'buy' ? '구매내역' : '이력');
+    var head = ['일자', '구분', '업체', '품번', '수량', '금액', '작업자', '메모'];
+    var cols = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+    var rowXml = '<row r="1">' + head.map(function (t, ci) {
+      return '<c r="' + cols[ci] + '1" t="inlineStr" s="1"><is><t>' + xmlEsc(t) + '</t></is></c>';
+    }).join('') + '</row>';
+    for (var i = 0; i < rows.length; i++) {
+      var lg = rows[i];
+      var r = i + 2;
+      rowXml += '<row r="' + r + '">' +
+        '<c r="A' + r + '" t="inlineStr"><is><t>' + xmlEsc(logDisplayDate(lg)) + '</t></is></c>' +
+        '<c r="B' + r + '" t="inlineStr"><is><t>' + xmlEsc(lg.action || '') + '</t></is></c>' +
+        '<c r="C' + r + '" t="inlineStr"><is><t>' + xmlEsc(lg.vendor || '') + '</t></is></c>' +
+        '<c r="D' + r + '" t="inlineStr"><is><t>' + xmlEsc(lg.partNo || '') + '</t></is></c>' +
+        '<c r="E' + r + '"><v>' + Number(lg.delta || 0) + '</v></c>' +
+        '<c r="F' + r + '"><v>' + Number(lg.amount || 0) + '</v></c>' +
+        '<c r="G' + r + '" t="inlineStr"><is><t>' + xmlEsc(lg.worker || '') + '</t></is></c>' +
+        '<c r="H' + r + '" t="inlineStr"><is><t>' + xmlEsc(lg.memo || '') + '</t></is></c>' +
+        '</row>';
+    }
+    return makeZip([
+      { name: '[Content_Types].xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>' },
+      { name: '_rels/.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="' + sheetName + '" sheetId="1" r:id="rId1"/></sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+      { name: 'xl/styles.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="맑은 고딕"/></font><font><b/><sz val="11"/><name val="맑은 고딕"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEFF6FF"/></patternFill></fill></fills><borders count="1"><border/></borders><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/><xf numFmtId="0" fontId="1" fillId="1" borderId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>' },
+      { name: 'xl/worksheets/sheet1.xml', content: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols><col min="1" max="1" width="12" customWidth="1"/><col min="2" max="2" width="9" customWidth="1"/><col min="3" max="3" width="10" customWidth="1"/><col min="4" max="4" width="24" customWidth="1"/><col min="5" max="5" width="8" customWidth="1"/><col min="6" max="6" width="10" customWidth="1"/><col min="7" max="7" width="14" customWidth="1"/><col min="8" max="8" width="24" customWidth="1"/></cols><sheetData>' + rowXml + '</sheetData></worksheet>' }
+    ]);
+  }
+  function exportWhLogsXlsx() {
+    if (!state.user) return;
+    var u = uiState();
+    var sub = (state.whSub === 'use' || state.whSub === 'buy') ? state.whSub : 'logs';
+    var selMap = (u.whLogSel && u.whLogSel[sub]) || {};
+    var all = whLogSubRows(sub);
+    var picked = [];
+    for (var i = 0; i < all.length; i++) if (selMap[String(all[i].recordId)]) picked.push(all[i]);
+    if (!picked.length) { showToast('내역을 먼저 선택해 주세요'); return; }
+    try {
+      var label = sub === 'use' ? '사용내역' : (sub === 'buy' ? '구매내역' : '이력');
+      var fileName = '창고_' + label + '_' + kstTodayStr() + '.xlsx';
+      saveXlsxBlob(buildWhLogXlsx(sub, picked), fileName);
+    } catch (err) {
+      showToast('엑셀 저장에 실패했습니다.');
+    }
+  }
+
   // v27: 분류 → 제조사 → 3개 수치(등록 품목 / 총 재고수 / 부족) → 목록 순으로 연동
   function renderWhAll() {
     // v32: 검색어·분류/제조사 필터·체크박스 선택은 화면 레벨별 독립 상태(uiState)를 사용
     var u = uiState();
     var searchInp = $('whSearch');
-    if (searchInp && searchInp.value !== u.whSearch) searchInp.value = u.whSearch;
+    if (searchInp && document.activeElement !== searchInp && searchInp.value !== u.whSearch) searchInp.value = u.whSearch;
     // 분류 필터 드롭다운 (전체 + 5개 분류)
     var cSel = $('whCategorySelect');
     if (cSel && !cSel.options.length) fillCategorySelect(cSel, true);
@@ -4411,16 +5009,19 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     var selCount = Object.keys(u.whSelected).length;
     var exBtn = $('btnWhStockExport');
     if (exBtn) {
-      exBtn.textContent = '엑셀 (' + selCount + ')';
-      if (selCount > 0) exBtn.classList.remove('empty'); else exBtn.classList.add('empty');
+      exBtn.textContent = '엑셀';
+      setHidden(exBtn, selCount === 0);
     }
 
     var listEl = $('whStockList');
     listEl.innerHTML = '';
-    if (filtered.length === 0) {
+    var sq = qState('stock');
+    if (sq.loading || sq.error) {
+      listEl.innerHTML = qBannerHtml('stock');
+    } else if (filtered.length === 0) {
       var empty = document.createElement('div');
       empty.className = 'empty-box';
-      empty.textContent = state.wh.items.length ? '검색 조건에 맞는 품목이 없습니다.' : '등록된 재고 품목이 없습니다.';
+      empty.textContent = '결과 없음';
       listEl.appendChild(empty);
     } else {
       var listCard = document.createElement('div');
@@ -4521,84 +5122,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       };
     }
 
-    // 월별 구매 (v31: 통계 3칸 수량/금액/품목 통일 · 콤팩트 행)
-    var mTotalQty = 0, mTotalAmt = 0;
-    for (var mi = 0; mi < state.wh.monthly.length; mi++) {
-      mTotalQty += Number(state.wh.monthly[mi].qty || 0);
-      mTotalAmt += Number(state.wh.monthly[mi].amount || 0);
-    }
-    var mAmtTxt = '0';
-    if (mTotalAmt > 0) {
-      if (mTotalAmt >= 100000000) mAmtTxt = (mTotalAmt / 100000000).toFixed(1).replace(/\.0$/, '') + '억';
-      else if (mTotalAmt >= 10000) mAmtTxt = (mTotalAmt / 10000).toFixed(1).replace(/\.0$/, '') + '만';
-      else mAmtTxt = fmtWon(mTotalAmt);
-    }
-    $('whMSumQty').textContent = mTotalQty;
-    $('whMSumAmt').textContent = mAmtTxt;
-    $('whMSumAmt').title = fmtWon(mTotalAmt) + '원';
-    var kinds = {};
-    for (var mk = 0; mk < state.wh.monthly.length; mk++) kinds[state.wh.monthly[mk].partNo] = true;
-    $('whMSumKinds').textContent = Object.keys(kinds).length;
     renderHomeSpendChart();
-
-    var mEl = $('whMonthlyList');
-    mEl.innerHTML = '';
-    if (state.wh.monthly.length === 0) {
-      mEl.innerHTML = '<div class="empty-box">아직 월별 구매(입고) 내역이 없습니다.</div>';
-    } else {
-      var mHead = document.createElement('div');
-      mHead.className = 'm-row head';
-      mHead.innerHTML = '<div>월</div><div>품명</div><div class="m-num">수량</div><div class="m-num">금액</div>';
-      mEl.appendChild(mHead);
-      for (var mr = 0; mr < state.wh.monthly.length; mr++) {
-        var m = state.wh.monthly[mr];
-        var mrow = document.createElement('div');
-        mrow.className = 'm-row';
-        mrow.innerHTML =
-          '<div class="m-ym">' + escapeHtml(m.ym) + '</div>' +
-          '<div class="m-part" title="' + escapeHtml((m.vendor || '') + ' ' + (m.partNo || '')) + '"><span class="m-vendor">' + escapeHtml(m.vendor) + '</span>' + escapeHtml(m.partNo) + '</div>' +
-          '<div class="m-num">+' + m.qty + '개</div>' +
-          '<div class="m-num" title="' + fmtWon(m.amount) + '원 (' + m.count + '건)">' + fmtWon(m.amount) + '</div>';
-        mEl.appendChild(mrow);
-      }
-    }
-
-    // 입출고 이력 (v31: 콤팩트 한 줄 행 — [구분] [품명] [수량] [일시])
-    var lEl = $('whLogList');
-    lEl.innerHTML = '';
-    if (state.wh.logs.length === 0) {
-      lEl.innerHTML = '<div class="empty-box">아직 입출고 기록이 없습니다.</div>';
-    } else {
-      var lHead = document.createElement('div');
-      lHead.className = 'l-row head';
-      lHead.innerHTML = '<div>구분</div><div>품명</div><div class="m-num">수량</div><div style="text-align:right;">일시</div>';
-      lEl.appendChild(lHead);
-      for (var li = 0; li < state.wh.logs.length; li++) {
-        var lg = state.wh.logs[li];
-        var act = String(lg.action || '');
-        var bcls = (act === '출고' || act === '품목삭제') ? 'out' : (act === '입고' ? 'in' : 'reg');
-        var sign = lg.delta > 0 ? '+' : '';
-        var dcol = lg.delta < 0 ? ' style="color:var(--danger);"' : (lg.delta > 0 ? ' style="color:#1d4ed8;"' : '');
-        var subBits = [];
-        if (lg.worker) subBits.push(lg.worker);
-        if (lg.amount > 0) subBits.push(fmtWon(lg.amount) + '원');
-        if (lg.purchaseDate) subBits.push('구매일 ' + lg.purchaseDate);
-        if (lg.memo) subBits.push(lg.memo);
-        var mAt = String(lg.at || '').match(/(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);
-        var shortAt = mAt ? (mAt[2] + '/' + mAt[3] + ' ' + mAt[4] + ':' + mAt[5]) : String(lg.at || '').slice(0, 16);
-        var lrow = document.createElement('div');
-        lrow.className = 'l-row';
-        lrow.title = act + ' ' + sign + lg.delta + ' · ' + String(lg.at || '') + (subBits.length ? ' · ' + subBits.join(' · ') : '');
-        lrow.innerHTML =
-          '<span class="l-badge ' + bcls + '">' + escapeHtml(act) + '</span>' +
-          '<div class="l-main"><div class="l-part"><span class="l-vendor">' + escapeHtml(lg.vendor) + '</span>' + escapeHtml(lg.partNo) + '</div>' +
-            (subBits.length ? '<div class="l-sub">' + escapeHtml(subBits.join(' · ')) + '</div>' : '') +
-          '</div>' +
-          '<div class="l-num"' + dcol + '>' + sign + lg.delta + '개</div>' +
-          '<div class="l-time">' + escapeHtml(shortAt) + '</div>';
-        lEl.appendChild(lrow);
-      }
-    }
+    renderLogTab();
   }
 
   function runWhMutation(action, payload) {
@@ -4957,9 +5482,13 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   // ==========================================================================
   function loadAdminTab() {
     if (!isAllrounder()) return;
-    loadTrash();
-    loadOcrStatus();
-    loadUsers();
+    loadAdminSub(state.adminSub);
+  }
+  function loadAdminSub(sub) {
+    if (!isAllrounder()) return;
+    if (sub === 'trash') loadTrash();
+    else if (sub === 'users') loadUsers();
+    else if (sub === 'ocr') loadOcrStatus();
   }
   function switchAdminSub(sub) {
     var subs = ['trash', 'users', 'ocr'];
@@ -4974,16 +5503,25 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   // ---------- 휴지통 복구 ----------
   function loadTrash() {
+    qSet('trash', true, false);
+    renderTrash();
     return apiCall('wh_trash', {}).then(function (res) {
       state.wh.trash = Array.isArray(res.items) ? res.items : [];
+      qSet('trash', false, false);
       renderTrash();
-    }).catch(handleApiError);
+    }).catch(function (err) {
+      var m = !!(err && err.code === 'MAINTENANCE');
+      qSet('trash', false, !m);
+      renderTrash();
+    });
   }
   function renderTrash() {
     var box = $('trashList');
+    var tq = qState('trash');
+    if (tq.loading || tq.error) { box.innerHTML = qBannerHtml('trash'); return; }
     box.innerHTML = '';
     if (!state.wh.trash.length) {
-      box.innerHTML = '<div class="empty-box">휴지통이 비어 있습니다.</div>';
+      box.innerHTML = '<div class="flat-empty">결과 없음</div>';
       return;
     }
     for (var i = 0; i < state.wh.trash.length; i++) {
@@ -5029,14 +5567,28 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   // ---------- Vision API 사용량 ----------
   function loadOcrStatus() {
+    qSet('ocr', true, false);
+    renderOcrStatus();
     return apiCall('ocr_status', {}).then(function (res) {
       state.ocrStatus = res;
+      qSet('ocr', false, false);
       renderOcrStatus();
-    }).catch(handleApiError);
+    }).catch(function (err) {
+      var m = !!(err && err.code === 'MAINTENANCE');
+      qSet('ocr', false, !m);
+      renderOcrStatus();
+    });
   }
   function renderOcrStatus() {
+    var banner = $('ocrStateBanner');
+    var oq = qState('ocr');
+    if (banner) {
+      banner.innerHTML = oq.loading
+        ? '<div class="flat-loading" style="margin-bottom:8px;"><span class="spinner"></span>조회 중...</div>'
+        : (oq.error ? '<div class="flat-err" style="margin-bottom:8px;">⚠️ 조회 실패</div>' : '');
+    }
     var s = state.ocrStatus;
-    if (!s) return;
+    if (!s || oq.loading || oq.error) return;
     var used = Number(s.used || 0);
     var limit = Number(s.limit || 950);
     $('ocrGaugeText').textContent = used + ' / ' + limit + '장';
@@ -5066,10 +5618,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
 
   // ---------- 회원 · 사용자 관리 ----------
   function loadUsers() {
+    qSet('users', true, false);
+    renderUsers();
     return apiCall('admin_users_list', {}).then(function (res) {
       state.users = Array.isArray(res.users) ? res.users : [];
+      qSet('users', false, false);
       renderUsers();
-    }).catch(handleApiError);
+    }).catch(function (err) {
+      var m = !!(err && err.code === 'MAINTENANCE');
+      qSet('users', false, !m);
+      renderUsers();
+    });
   }
   function levelChipHtml(u) {
     var lv = userLevel(u);
@@ -5077,6 +5636,8 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
   }
   function renderUsers() {
     var box = $('userList');
+    var uq = qState('users');
+    if (uq.loading || uq.error) { box.innerHTML = qBannerHtml('users'); return; }
     box.innerHTML = '';
     if (typeof state.userLvFilter !== 'number') state.userLvFilter = 0;
     if (!state.openUsers) state.openUsers = {};
@@ -5616,30 +6177,35 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     };
     $('btnSaveFreeze').onclick = submitFreezeCheck;
 
-    // v32: 동파점검 > 기록 검색줄 (일자 · 점검자 · 조회 · 엑셀) — 조건은 레벨별 독립
+    // v33: 동파점검 > 기록 — 조회 버튼 없이 일자·점검자 선택 즉시 자동 조회 (조건은 레벨별 독립)
     $('frzDate').onchange = function () {
       var u = uiState();
       u.frzDate = this.value || '';
+      u.frzAppliedDate = u.frzDate;
+      var wrap = $('frzDateWrap');
+      if (wrap) { wrap.classList.toggle('empty', !u.frzDate); wrap.classList.toggle('has-date', !!u.frzDate); }
       var cb = $('btnFrzDateClear');
       if (cb) cb.classList.toggle('hidden', !u.frzDate);
+      refreshFreezeLogs(true);
     };
     $('btnFrzDateClear').onclick = function () {
       var u = uiState();
-      u.frzDate = '';
+      u.frzDate = ''; u.frzAppliedDate = '';
       $('frzDate').value = '';
+      var wrap = $('frzDateWrap');
+      if (wrap) { wrap.classList.add('empty'); wrap.classList.remove('has-date'); }
       this.classList.add('hidden');
+      refreshFreezeLogs(true);
     };
     $('frzInspectorSel').onchange = function () {
-      uiState().frzInspector = this.value || '전체';
-    };
-    $('btnRefreshLogs').onclick = function () {
       var u = uiState();
-      u.frzAppliedDate = u.frzDate || '';
-      u.frzAppliedInspector = u.frzInspector || '전체';
-      renderHistory();
-      refreshFreezeLogs(false);
+      u.frzInspector = this.value || '전체';
+      u.frzAppliedInspector = u.frzInspector;
+      refreshFreezeLogs(true);
     };
+    if ($('btnRefreshLogs')) $('btnRefreshLogs').onclick = function () { refreshFreezeLogs(true); };
     if ($('btnFrzExcel')) $('btnFrzExcel').onclick = exportFreezeSelectedXlsx;
+    if ($('btnFrzDelete')) $('btnFrzDelete').onclick = askDeleteFreezeSelected;
     if ($('btnFrzDetailClose')) $('btnFrzDetailClose').onclick = closeFreezeDetail;
     if ($('freezeDetailModal')) $('freezeDetailModal').onclick = function (ev) { if (ev.target === this) closeFreezeDetail(); };
 
@@ -5650,14 +6216,33 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
         b.onclick = function () { switchWhSub(b.getAttribute('data-wsub')); };
       })(wsubBtns[ws]);
     }
+    // v33: 검색어는 입력을 멈추고 250ms 뒤 자동 조회(디바운스)
     $('whSearch').oninput = function () {
-      uiState().whSearch = this.value;
-      renderWhAll();
+      var val = this.value;
+      if (_searchTimer) clearTimeout(_searchTimer);
+      _searchTimer = setTimeout(function () {
+        uiState().whSearch = val;
+        renderWhAll();
+      }, 250);
     };
     $('btnWhOpenAdd').onclick = openAddModal;
     $('btnWhStockExport').onclick = exportWhSelectedXlsx;
-    $('btnWhRefreshMonthly').onclick = function () { refreshWhMonthly(); };
-    $('btnWhRefreshLogs').onclick = function () { refreshWhLogs(); };
+    // v33: 창고 사용·구매·이력 — 월 선택 즉시 자동 조회 · 검색 250ms 디바운스
+    $('whLogMonthSel').onchange = function () {
+      uiState().whLogMonth = this.value || 'ALL';
+      renderLogTab();
+      loadWhLogsAll();
+    };
+    $('whLogSearch').oninput = function () {
+      var val = this.value;
+      if (_logSearchTimer) clearTimeout(_logSearchTimer);
+      _logSearchTimer = setTimeout(function () {
+        uiState().whLogSearch = val;
+        renderLogTab();
+      }, 250);
+    };
+    if ($('btnWhLogDelete')) $('btnWhLogDelete').onclick = askDeleteWhLogs;
+    if ($('btnWhLogExcel')) $('btnWhLogExcel').onclick = exportWhLogsXlsx;
 
     // 상세 입출고 모달
     $('adjModeIn').onclick = function () { setAdjMode('in'); };
@@ -5794,16 +6379,17 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
     $('ocrBrandCandRow').addEventListener('click', hideOcrConfirm);
     $('ocrSimilarRow').addEventListener('click', hideOcrConfirm);
 
-    // 관리 탭
+    // 관리 탭 — 섹션 선택 즉시 자동 조회 (조회 버튼 없음)
     var asubBtns = document.querySelectorAll('#adminSubtabs .pill-btn');
     for (var asb = 0; asb < asubBtns.length; asb++) {
       (function (b) {
-        b.onclick = function () { switchAdminSub(b.getAttribute('data-asub')); };
+        b.onclick = function () {
+          var as = b.getAttribute('data-asub');
+          switchAdminSub(as);
+          loadAdminSub(as);
+        };
       })(asubBtns[asb]);
     }
-    $('btnRefreshTrash').onclick = function () { loadTrash(); };
-    $('btnRefreshOcr').onclick = function () { loadOcrStatus(); };
-    $('btnRefreshUsers').onclick = function () { loadUsers(); };
     $('btnSaveOcrLimit').onclick = saveOcrLimit;
   }
 
@@ -5857,6 +6443,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://edoaldprsdckmdtjalkj.supabase.co';
       $('checkDate').value = draft.date;
       $('checkTime').value = draft.time;
       saveDraft();
+    });
+
+    // v33: 업데이트 중 잠금 — 초기 실행 즉시 확인 + 켜 둔 사용자 15초 주기 폴링
+    checkMaintStatus();
+    if (maintState.timer) clearInterval(maintState.timer);
+    maintState.timer = setInterval(checkMaintStatus, 15000);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) checkMaintStatus();
     });
 
     tryAutoLogin();
