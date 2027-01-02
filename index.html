@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-v38';
+      var CURRENT_VER = 'ilk-facility-pwa-v39';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -233,10 +233,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   }
   .icon-btn:hover { border-color: var(--line-strong); background: var(--surface-2); }
   .icon-btn:active { background: var(--surface-3); transform: scale(.97); }
-  .ro-banner {
-    background: var(--warn-soft); color: var(--warn); text-align: center; font-size: 13px; font-weight: 800;
-    padding: 9px 12px; border-bottom: 1px solid var(--line);
-  }
   .welcome-banner {
     background: var(--grad); color: #fff; text-align: center; font-size: 14.5px; font-weight: 800;
     padding: 11px 14px; border-bottom: none; letter-spacing: -.01em; line-height: 1.35;
@@ -1002,8 +998,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     body.app-mode .topbar {
       padding-left: 224px !important;
     }
-    body.app-mode .page,
-    body.app-mode .ro-banner {
+    body.app-mode .page {
       margin-left: 224px !important;
       margin-right: auto !important;
       max-width: calc(100% - 248px) !important;
@@ -1927,7 +1922,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     </div>
   </header>
   <div id="welcomeBanner" class="welcome-banner hidden" role="status"></div>
-  <div id="adminReadOnlyBanner" class="ro-banner hidden">🔒 확인 전용 (읽기) · 조회와 엑셀 다운로드만 가능합니다</div>
 
   <!-- ---------- 홈 ---------- -->
   <main id="tab-home" class="page">
@@ -2266,7 +2260,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
 <div class="modal-backdrop hidden" id="confirmModal">
   <div class="modal-sheet">
     <h2 class="modal-title" id="confirmTitle">확인</h2>
-    <div class="modal-desc" id="confirmMsg" style="color:var(--text);font-size:14px;"></div>
+    <div class="modal-desc" id="confirmMsg" style="color:var(--text);font-size:14px;white-space:pre-line;"></div>
     <div class="modal-actions">
       <button type="button" class="btn-sub" id="btnConfirmCancel">취소</button>
       <button type="button" class="btn-primary" id="btnConfirmOk">확인</button>
@@ -2548,7 +2542,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     ocr: { mode: 'in', matched: null, pendingPayload: null, seq: 0, recognitionId: '', submitting: false }
   };
 
-  var draft = { date: '', time: '', temp: '', statuses: {}, notes: {} };
+  var draft = { date: '', time: '', temp: '', statuses: {}, notes: {}, timeEdited: false };
 
   // ==========================================================================
   // 0-B. v32: 레벨별 독립 UI 상태 (worker=Lv.1 / admin=Lv.2 / allrounder=Lv.3)
@@ -2998,7 +2992,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   // ==========================================================================
   // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
   // ==========================================================================
-  var APP_VERSION = 'v38';
+  var APP_VERSION = 'v39';
   var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
   var _origFavicon = '';
   function setFaviconMaint(on) {
@@ -3134,7 +3128,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
 
   function applyRoleUI() {
     var admin = isAdmin();
-    setHidden($('adminReadOnlyBanner'), !admin);
+    // v39: Lv.2 상단 노란 '확인 전용(읽기)' 배너(#adminReadOnlyBanner) 제거 — 읽기 전용 동작·서버 403 차단은 그대로
     setHidden($('tabBtnAdmin'), !isAllrounder());
     setHidden($('fsubCheckBtn'), admin);
     setHidden($('tileAdmin'), !isAllrounder());
@@ -3382,7 +3376,9 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     state.previewRole = '';
     cancelDebounceTimers(); // v34: 레벨 전환·로그아웃 시 이전 타이머가 새 상태에 값을 쓰지 않게 취소
     resetUiByLevel();       // v32: 로그아웃하면 레벨별 검색어·필터·선택 월·체크박스 전부 초기화
-    // v34: 모든 레벨 상태 + 모달 + 캐시 + 관리 데이터 완전 초기화 (임시저장 draft·사진은 기존 안내대로 유지)
+    // v39: 로그아웃 확정 시 동파 점검 임시저장(체크·메모·외기온도·날짜/시간·첨부 사진) 완전 삭제
+    clearFreezeDraft();
+    // v34: 모든 레벨 상태 + 모달 + 캐시 + 관리 데이터 완전 초기화
     cacheReset();
     _reqEpoch++;
     state.logs = [];
@@ -3974,14 +3970,67 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
             time: d.time || kstNowTimeStr(),
             temp: d.temp !== undefined && d.temp !== null ? String(d.temp) : '',
             statuses: (d.statuses && typeof d.statuses === 'object') ? d.statuses : {},
-            notes: (d.notes && typeof d.notes === 'object') ? d.notes : {}
+            notes: (d.notes && typeof d.notes === 'object') ? d.notes : {},
+            timeEdited: !!d.timeEdited
           };
         }
       } catch (e) {}
     }
-    return { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {} };
+    return { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
   }
   function saveDraft() { lsSet(LS_DRAFT, JSON.stringify(draft)); }
+
+  // v39: 저장되지 않은 동파 점검 임시 작업이 있는지 정확히 판별
+  //   · 자동 기본값(오늘 날짜 / 현재 시간 / 로그인 사용자 이름)만 있는 초기 상태는 false
+  //   · 체크 상태(정상/이상/해당없음) · 메모 · 첨부 사진 · 입력한 외기온도 · 다른 날로 바꾼 날짜 · 직접 바꾼 시간이 있으면 true
+  function hasUnsavedDraft() {
+    try {
+      if (!draft) return false;
+      var tp = (draft.temp === undefined || draft.temp === null) ? '' : String(draft.temp);
+      if (tp.trim() !== '') return true;
+      var st = draft.statuses || {};
+      for (var k in st) { if (Object.prototype.hasOwnProperty.call(st, k) && st[k]) return true; }
+      var nt = draft.notes || {};
+      for (var n in nt) {
+        if (Object.prototype.hasOwnProperty.call(nt, n)) {
+          var nv = (nt[n] === undefined || nt[n] === null) ? '' : String(nt[n]);
+          if (nv.trim() !== '') return true;
+        }
+      }
+      var ph = state.photos || {};
+      for (var phk in ph) { if (Object.prototype.hasOwnProperty.call(ph, phk) && ph[phk]) return true; }
+      if (draft.date && draft.date !== kstTodayStr()) return true; // 날짜를 다른 날로 변경
+      if (draft.timeEdited) return true;                          // 점검 시간을 직접 변경
+    } catch (e) {}
+    return false;
+  }
+
+  // v39: 로그아웃 확정 시 동파 점검 임시저장을 완전히 삭제 (localStorage · sessionStorage · IndexedDB 사진 · 메모리)
+  function clearFreezeDraft() {
+    draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
+    state.photos = {};
+    state.dateWarned = '';
+    try { cancelSnapshotSave(); } catch (e) {}
+    try { idbClearPhotos(); } catch (e) {}
+    try { lsDel(LS_DRAFT); lsDel(LS_PENDING_ID); } catch (e) {}
+    try { ssDel(LS_DRAFT); ssDel(LS_PENDING_ID); } catch (e) {}
+    try {
+      for (var i = localStorage.length - 1; i >= 0; i--) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('ilk_v7_freeze') === 0) localStorage.removeItem(k);
+      }
+    } catch (e) {}
+    try {
+      for (var j = sessionStorage.length - 1; j >= 0; j--) {
+        var sk = sessionStorage.key(j);
+        if (sk && sk.indexOf('ilk_v7_freeze') === 0) sessionStorage.removeItem(sk);
+      }
+    } catch (e) {}
+    var cd = $('checkDate'); if (cd) cd.value = draft.date;
+    var ct = $('checkTime'); if (ct) ct.value = draft.time;
+    var ti = $('tempInput'); if (ti) ti.value = '';
+    try { renderFreezeItems(); updateProgress(); } catch (e) {}
+  }
 
   var IDB_NAME = 'ilk_v7_freeze_photos';
   var IDB_STORE = 'photos';
@@ -4798,7 +4847,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       showToast(msg, 3200);
 
       state.dateWarned = '';
-      draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {} };
+      draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
       state.photos = {};
       idbClearPhotos();
       saveDraft();
@@ -6736,7 +6785,12 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
 
     // 헤더
     $('btnLogout').onclick = function () {
-      openConfirm('로그아웃', '이 기기에서 로그아웃할까요? 입력 중인 동파 점검 임시저장 내용은 그대로 남습니다.', '로그아웃', true, logout);
+      // v39: 미저장 동파 점검 작업 여부에 따라 확인 문구 2분기 — 확정 시 logout() → finishLogout() 이 임시저장을 완전히 삭제
+      if (hasUnsavedDraft()) {
+        openConfirm('로그아웃', '저장되지 않은 작업이 있습니다.\n저장하지 않고 로그아웃하시겠습니까?', '로그아웃', true, logout);
+      } else {
+        openConfirm('로그아웃', '로그아웃하시겠습니까?', '로그아웃', true, logout);
+      }
     };
 
     // 메인 탭
@@ -6778,12 +6832,14 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     };
     $('checkTime').onchange = function () {
       draft.time = this.value || kstNowTimeStr();
+      draft.timeEdited = true; // v39: 직접 바꾼 점검 시간 = 미저장 작업
       lsDel(LS_PENDING_ID);
       saveDraft();
     };
     $('btnNowDt').onclick = function () {
       draft.date = kstTodayStr();
       draft.time = kstNowTimeStr();
+      draft.timeEdited = false; // v39: 자동 기본값(오늘/현재 시간)으로 되돌림
       state.dateWarned = '';
       $('checkDate').value = draft.date;
       $('checkTime').value = draft.time;
@@ -6810,7 +6866,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     $('btnClearDraft').onclick = function () {
       openConfirm('오늘 선택 비우기', '아직 저장하지 않은 체크·메모·첨부 사진을 모두 비울까요?', '비우기', true, function () {
         state.dateWarned = '';
-        draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {} };
+        draft = { date: kstTodayStr(), time: kstNowTimeStr(), temp: '', statuses: {}, notes: {}, timeEdited: false };
         state.photos = {};
         idbClearPhotos();
         lsDel(LS_PENDING_ID);
