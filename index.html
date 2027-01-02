@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-app-version="26.01.02.01">
+<html lang="ko" data-app-version="26.01.02.02">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -15,7 +15,7 @@
   // v21 최종 버전 1회 자동 캐시 청소 (현재 로그인 세션은 그대로 유지!)
   (function () {
     try {
-      var CURRENT_VER = 'ilk-facility-pwa-26.01.02.01';
+      var CURRENT_VER = 'ilk-facility-pwa-26.01.02.02';
       if (localStorage.getItem('ilk_cache_ver') !== CURRENT_VER) {
         // 구버전 캐시(v1~v20) 전부 삭제
         if (window.caches && caches.keys) {
@@ -43,9 +43,9 @@
 </script>
 <script>
 /* ============================================================================
- * (주)아이엘케이(ILK) 설비·공무 관리 PWA 26.01.02.01 — 선택: 서버 주소를 여기에 바로 박아 넣기
+ * (주)아이엘케이(ILK) 설비·공무 관리 PWA 26.01.02.02 — 서버 주소는 아래에 고정
  *   예) window.ILK_CONFIG = { supabaseUrl: 'https://abcdefghijklmnop.supabase.co' };
- *   - 비워 두면 첫 화면의 [⚙️ 서버 주소 설정]에서 한 번만 입력하면 됩니다(휴대폰에 저장).
+ *   - 서울 프로젝트 URL이 아래에 고정되어 있어 첫 화면에서 따로 입력하지 않습니다.
  *   - 여기에는 Edge Function 주소 또는 Supabase 프로젝트 URL(https://xxxx.supabase.co)을 넣습니다.
  *   - Supabase 키(anon/service_role)는 절대 여기에 넣지 마세요. 이 앱은 키를 사용하지 않습니다.
  * ========================================================================== */
@@ -148,12 +148,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     padding: 2px 6px 4px;
   }
   .auth-brand-sub { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: -.01em; }
-  .auth-ver {
-    display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 11px;
-    border-radius: 999px; background: var(--accent-soft); color: var(--accent);
-    font-size: 11px; font-weight: 800; letter-spacing: .01em;
-  }
-  .auth-ver .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: 0 0 auto; }
   .auth-divider { display: none; }
   .auth-side { display: flex; flex-direction: column; gap: 0; min-width: 0; }
   .auth-pane { display: flex; flex-direction: column; gap: 11px; }
@@ -173,10 +167,12 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   .btn-login-full:active { transform: scale(.985); }
   .btn-login-grad { background: var(--grad); box-shadow: 0 8px 20px rgba(29, 78, 216, .24); }
   .btn-login-grad:hover { background: var(--grad); filter: brightness(1.04); }
+  .auth-bottom-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: -2px; min-height: 36px; }
+  .auth-bottom-row .auth-signup-link { display: inline-flex; align-items: center; min-height: 36px; font-size: 13.5px; padding: 0 2px; line-height: 1; }
   .auto-login-row {
-    display: flex; align-items: center; justify-content: center; gap: 7px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
     font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; user-select: none;
-    min-height: 36px; padding: 2px 6px;
+    min-height: 36px; padding: 2px 2px; line-height: 1;
   }
   .auto-login-row input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); flex: 0 0 auto; }
   .auth-foot {
@@ -185,7 +181,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   }
   .auth-foot .btn-link { min-height: 34px; font-size: 12px; color: var(--muted); text-decoration: none; font-weight: 700; }
   .auth-foot .btn-link:hover { color: var(--accent); text-decoration: underline; }
-  .auth-foot-sep { color: var(--subtle); font-size: 12px; }
   .home-ver { text-align: center; font-size: 10.5px; font-weight: 700; color: var(--subtle); letter-spacing: .01em; padding: 10px 0 4px; }
   .login-msg { text-align: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.4; }
   .login-msg:empty { display: none; }
@@ -569,10 +564,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   .ocr-status-box.ok { background: var(--ok-soft); color: var(--ok); }
   .ocr-status-box.warn { background: var(--warn-soft); color: var(--warn); }
   .ocr-status-box.bad { background: var(--danger-soft); color: var(--danger); }
-  .cfg-status { font-size: 13px; line-height: 1.45; font-weight: 600; }
-  .cfg-status.ok { color: var(--ok); }
-  .cfg-status.bad { color: var(--danger); }
-  .cfg-status.info { color: var(--muted); }
   .install-steps { display: flex; flex-direction: column; gap: 10px; }
   .install-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 12px 14px; }
   .install-box h3 { margin: 0 0 6px; font-size: 13.5px; font-weight: 800; }
@@ -1849,7 +1840,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     <div class="auth-brand">
       <div class="auth-logo">ILK</div>
       <div class="auth-brand-sub">(주)아이엘케이 설비·공무 관리</div>
-      <div class="auth-ver" id="authVersion"><span class="dot" aria-hidden="true"></span>정식 출시 · 26.01.02.01</div>
     </div>
     <div class="auth-divider" aria-hidden="true"></div>
     <div class="auth-side">
@@ -1864,15 +1854,15 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
           <label class="field-label" for="loginPassword">비밀번호</label>
           <input class="input" id="loginPassword" type="password" maxlength="100" placeholder="비밀번호" autocomplete="current-password">
         </div>
-        <div class="auth-link-row">
-          <button type="button" class="btn-link" id="btnSignupLink">회원가입</button>
-        </div>
         <div id="loginMsg" class="login-msg"></div>
         <button type="button" class="btn-login-full btn-login-grad" id="btnLogin">로그인</button>
-        <label class="auto-login-row" for="autoLoginChk">
-          <input type="checkbox" id="autoLoginChk">
-          <span>자동 로그인</span>
-        </label>
+        <div class="auth-bottom-row">
+          <button type="button" class="btn-link auth-signup-link" id="btnSignupLink">회원가입</button>
+          <label class="auto-login-row" for="autoLoginChk">
+            <input type="checkbox" id="autoLoginChk">
+            <span>자동 로그인</span>
+          </label>
+        </div>
       </div>
 
       <!-- 회원가입 -->
@@ -1903,8 +1893,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
 
       <div class="auth-foot">
         <button type="button" class="btn-link" id="btnInstallGuide">앱 설치 안내</button>
-        <span class="auth-foot-sep" aria-hidden="true">·</span>
-        <button type="button" class="btn-link" id="btnLoginSettings">⚙️ 서버 주소 설정</button>
       </div>
       <button type="button" class="btn-link hidden" id="btnRetryAuto">저장된 로그인으로 다시 시도</button>
     </div>
@@ -2014,7 +2002,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
       </div>
       <div class="spend-detail" id="spendDetail">막대를 누르면 해당 월 상세 금액이 표시됩니다.</div>
     </section>
-    <div class="home-ver" id="homeVerLabel">ILK 관리 · 정식 26.01.02.01</div>
+    <div class="home-ver" id="homeVerLabel">ILK 관리 · 정식 26.01.02.02</div>
   </main>
 
   <!-- ---------- 동파 점검 ---------- -->
@@ -2231,24 +2219,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     </div>
     <div class="modal-actions">
       <button type="button" class="btn-primary" id="btnCloseInstall">확인</button>
-    </div>
-  </div>
-</div>
-
-<!-- ======================= 모달 : 서버 주소 설정 ======================= -->
-<div class="modal-backdrop hidden" id="settingsModal">
-  <div class="modal-sheet">
-    <h2 class="modal-title">서버 주소 설정</h2>
-    <p class="modal-desc">Supabase 프로젝트 주소(https://xxxx.supabase.co) 또는 Edge Function 주소를 입력하세요. 이 휴대폰에 저장돼 다음부터 바로 열립니다.</p>
-    <div class="field-box">
-      <label class="field-label" for="cfgApiUrl">Supabase 프로젝트 URL 또는 Edge Function URL</label>
-      <input class="input" id="cfgApiUrl" type="url" placeholder="https://abcdefghijklmnop.supabase.co" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </div>
-    <div class="tiny-note">· 프로젝트 URL만 넣으면 <b>/functions/v1/ilk-api</b> 를 자동으로 붙입니다.<br>· index.html 맨 위 <b>window.ILK_CONFIG.supabaseUrl</b> 에 미리 박아 두면 이 설정을 건너뜁니다.<br>· Supabase anon/service 키는 이 화면에 넣지 않습니다(앱이 사용하지 않음).</div>
-    <div id="cfgStatus" class="cfg-status hidden"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn-sub" id="btnCloseSettings">닫기</button>
-      <button type="button" class="btn-primary" id="btnSaveSettings">저장 및 연결 확인</button>
     </div>
   </div>
 </div>
@@ -2948,7 +2918,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     var rawUrl = (opts.url !== undefined) ? opts.url : getConfiguredUrl();
     var url = resolveApiUrl(rawUrl);
     if (!url) {
-      return Promise.reject(makeErr('서버 주소가 설정되지 않았습니다. ⚙️ 서버 주소 설정에서 입력해 주세요.', 'NO_URL', 0));
+      return Promise.reject(makeErr('서버 주소가 설정되지 않았습니다.', 'NO_URL', 0));
     }
     var body = {};
     if (payload) {
@@ -3001,7 +2971,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
   // ==========================================================================
   // 2-B. v33: 업데이트 중 잠금 (정적 status.json + 서버 status 이중 체크 · 15초 폴링)
   // ==========================================================================
-  var APP_VERSION = '26.01.02.01';
+  var APP_VERSION = '26.01.02.02';
   var maintState = { locked: false, lockedVersion: '', checking: false, timer: null };
   var _origFavicon = '';
   function setFaviconMaint(on) {
@@ -3368,7 +3338,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     try { closeInputModal(); } catch (e) {}
     try { closeAdjModal(); } catch (e) {}
     try { closeAddModal(); } catch (e) {}
-    var ids = ['whOcrModal', 'settingsModal', 'installModal'];
+    var ids = ['whOcrModal', 'installModal'];
     for (var i = 0; i < ids.length; i++) { var el = $(ids[i]); if (el) el.classList.add('hidden'); }
     var boxes = ['ocrConfirmBox', 'addVendorConfirm', 'adjDeleteConfirm'];
     for (var j = 0; j < boxes.length; j++) { var b = $(boxes[j]); if (b) b.classList.add('hidden'); }
@@ -3405,7 +3375,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     _reqSeq = {};
     closeAllModals();
     clearStoredToken();
-    showLoginScreen('로그아웃되었습니다.', '');
+    showLoginScreen();
   }
   function logout() {
     state.previewRole = '';
@@ -3494,7 +3464,7 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
         finishLogout();
         showLoginScreen(err.message || '다시 로그인해 주세요.', err.code === 'ACCOUNT_DISABLED' ? 'bad big' : 'bad');
       } else if (err.code === 'NO_URL') {
-        showLoginScreen('⚙️ 서버 주소 설정을 먼저 해 주세요.', 'warn');
+        showLoginScreen('서버 주소가 설정되지 않았습니다.', 'warn');
       } else if (err.code === 'MAINTENANCE') {
         showLoginScreen('업데이트 중입니다. 잠시 후 다시 시도해 주세요.', 'warn');
         setHidden($('btnRetryAuto'), false);
@@ -6716,40 +6686,6 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     closeInputModal();
   }
 
-  // ---------- 서버 주소 설정 모달 ----------
-  function openSettingsModal() {
-    var cfg = window.ILK_CONFIG || {};
-    $('cfgApiUrl').value = lsGet(LS_URL, '') || cfg.functionUrl || cfg.supabaseUrl || cfg.apiUrl || '';
-    var st = $('cfgStatus');
-    st.classList.add('hidden');
-    st.textContent = '';
-    $('settingsModal').classList.remove('hidden');
-  }
-  function closeSettingsModal() { $('settingsModal').classList.add('hidden'); }
-  function saveSettingsAndPing() {
-    var url = $('cfgApiUrl').value.trim();
-    var st = $('cfgStatus');
-    st.classList.remove('hidden');
-    st.className = 'cfg-status info';
-    st.textContent = '연결 확인 중...';
-    if (!url) {
-      st.className = 'cfg-status bad';
-      st.textContent = '주소를 입력해 주세요.';
-      return;
-    }
-    apiCall('ping', {}, { url: url }).then(function (res) {
-      lsSet(LS_URL, url);
-      st.className = 'cfg-status ok';
-      st.textContent = '연결 성공! (서버 시각 ' + res.serverTime + ')';
-      showToast('서버 주소를 저장했습니다.');
-      renderConnectionPill();
-      setTimeout(function () { closeSettingsModal(); }, 700);
-    }).catch(function (err) {
-      st.className = 'cfg-status bad';
-      st.textContent = '연결 실패: ' + err.message;
-    });
-  }
-
   // ==========================================================================
   // 14. 이벤트 연결
   // ==========================================================================
@@ -6770,18 +6706,12 @@ window.ILK_CONFIG.supabaseUrl = 'https://ngkczvpjuovqarzfyijp.supabase.co';
     $('signName').oninput = function () { this.classList.remove('need'); };
     $('signTitle').oninput = function () { this.classList.remove('need'); };
     $('autoLoginChk').onchange = function () { lsSet(LS_AUTO, this.checked ? '1' : '0'); };
-    $('btnLoginSettings').onclick = openSettingsModal;
     $('btnRetryAuto').onclick = function () { setHidden($('btnRetryAuto'), true); tryAutoLogin(); };
 
     // 앱 설치 안내 모달
     $('btnInstallGuide').onclick = function () { $('installModal').classList.remove('hidden'); };
     $('btnCloseInstall').onclick = function () { $('installModal').classList.add('hidden'); };
     $('installModal').onclick = function (ev) { if (ev.target === this) this.classList.add('hidden'); };
-
-    // 서버 주소 설정 모달
-    $('btnCloseSettings').onclick = closeSettingsModal;
-    $('btnSaveSettings').onclick = saveSettingsAndPing;
-    $('settingsModal').onclick = function (ev) { if (ev.target === this) closeSettingsModal(); };
 
     // 공용 확인/입력 모달
     $('btnConfirmCancel').onclick = function () { closeConfirm(true); };
