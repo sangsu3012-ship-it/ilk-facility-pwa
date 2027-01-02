@@ -1,12 +1,12 @@
 /**
- * ILK 설비·공무 관리 PWA Service Worker (v33 — 자동 조회·한줄 배치·창고 사용/구매/이력 소프트 삭제·업데이트 잠금)
+ * ILK 설비·공무 관리 PWA Service Worker (v34 — 레벨별 완전 개별 구동·Lv.2 동파 기록 슬림·TTL 캐시·이력 탭 제거)
  *
- *  - CACHE_NAME = 'ilk-facility-pwa-v33'
+ *  - CACHE_NAME = 'ilk-facility-pwa-v34'
  *  - install 시 HTTP 캐시 무시(cache: 'reload')로 최신 파일만 저장
- *  - activate 시 v33 이외의 모든 구버전 캐시(v1~v32) 자동 삭제
+ *  - activate 시 v34 이외의 모든 구버전 캐시(v1~v33) 자동 삭제
  *  - navigate 및 index.html / manifest.json 은 항상 네트워크 우선
  */
-var CACHE_NAME = 'ilk-facility-pwa-v33';
+var CACHE_NAME = 'ilk-facility-pwa-v34';
 var SHELL_ASSETS = [
   './',
   './index.html',

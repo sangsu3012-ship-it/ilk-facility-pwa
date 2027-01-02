@@ -1,7 +1,7 @@
 {
   "name": "ILK 관리",
   "short_name": "ILK 관리",
-  "description": "(주)아이엘케이(ILK) 설비팀 동파 점검 및 창고 소모품 관리 PWA v33 (자동 조회 · Supabase + Cloud Vision OCR)",
+  "description": "(주)아이엘케이(ILK) 설비팀 동파 점검 및 창고 소모품 관리 PWA v34 (레벨별 개별 구동 · TTL 캐시 · Supabase + Cloud Vision OCR)",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
